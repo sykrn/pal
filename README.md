@@ -10,6 +10,7 @@ Kumpulan game belajar yang berjalan langsung di browser: https://sykrn.github.io
 
 1. Buat folder baru dengan `index.html` dan `cover.jpg` (1200 x 675).
 2. Salin satu blok `<a class="g">` di `index.html` utama, lalu ganti isinya.
+3. Tambahkan file game ke daftar `FILES` di `sw.js` dan naikkan angka `CACHE` supaya bisa dimainkan offline.
 
 Semua game berbagi satu alamat situs. Beri kunci `localStorage` awalan nama game (contoh: `pulau-kode-`) supaya save tidak saling menimpa.
 
