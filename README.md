@@ -5,6 +5,7 @@ Kumpulan game belajar yang berjalan langsung di browser: https://sykrn.github.io
 | Game | Materi | Link |
 | --- | --- | --- |
 | Pulau Kode | Dasar coding: urutan, pengulangan, jika | https://sykrn.github.io/pal/pulaukode/ |
+| Rimba Angka | Matematika persiapan OSN SD kelas 3 dan 4 | https://sykrn.github.io/pal/rimbaangka/ |
 
 ## Menambah game
 
