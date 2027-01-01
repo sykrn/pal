@@ -4,6 +4,7 @@ Kumpulan game belajar yang berjalan langsung di browser: https://sykrn.github.io
 
 | Game | Materi | Link |
 | --- | --- | --- |
+| Kereta Baca | Belajar membaca untuk anak TK, dengan pengenal suara | https://sykrn.github.io/pal/keretabaca/ |
 | Pulau Kode | Dasar coding: urutan, pengulangan, jika | https://sykrn.github.io/pal/pulaukode/ |
 | Rimba Angka | Matematika persiapan OSN SD kelas 3 dan 4 | https://sykrn.github.io/pal/rimbaangka/ |
 | Odisei Qubit | Komputasi kuantum untuk mahasiswa sarjana | https://sykrn.github.io/pal/odiseiqubit/ |
@@ -19,4 +20,6 @@ Semua game berbagi satu alamat situs. Beri kunci `localStorage` awalan nama game
 ## Komponen pihak ketiga
 
 - three.js (lisensi MIT)
-- Font Lilita One, Nunito, Saira Semi Condensed, IBM Plex Sans, dan IBM Plex Mono (SIL Open Font License)
+- Gambar di Kereta Baca: Fluent Emoji, Microsoft (lisensi MIT)
+- Suara di Kereta Baca (`keretabaca/suara.mp3`): dibuat dengan Piper, suara id_ID news_tts, dilatih dari data INDspeech News TTS (https://github.com/s-sakti/data_indsp_news_tts), lisensi CC BY-NC-SA 4.0, jadi hanya untuk pemakaian nonkomersial
+- Font Lilita One, Nunito, Saira Semi Condensed, IBM Plex Sans, IBM Plex Mono, Andika, dan Grandstander (SIL Open Font License)
