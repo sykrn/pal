@@ -6,6 +6,7 @@ Kumpulan game belajar yang berjalan langsung di browser: https://sykrn.github.io
 | --- | --- | --- |
 | Pulau Kode | Dasar coding: urutan, pengulangan, jika | https://sykrn.github.io/pal/pulaukode/ |
 | Rimba Angka | Matematika persiapan OSN SD kelas 3 dan 4 | https://sykrn.github.io/pal/rimbaangka/ |
+| Odisei Qubit | Komputasi kuantum untuk mahasiswa sarjana | https://sykrn.github.io/pal/odiseiqubit/ |
 
 ## Menambah game
 
@@ -18,4 +19,4 @@ Semua game berbagi satu alamat situs. Beri kunci `localStorage` awalan nama game
 ## Komponen pihak ketiga
 
 - three.js (lisensi MIT)
-- Font Lilita One dan Nunito (SIL Open Font License)
+- Font Lilita One, Nunito, Saira Semi Condensed, IBM Plex Sans, dan IBM Plex Mono (SIL Open Font License)

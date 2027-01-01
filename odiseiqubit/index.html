@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Odisei Qubit</title>
+<meta name="description" content="Petualangan antariksa 3D untuk belajar komputasi kuantum di tingkat sarjana: dari qubit sampai VQE dan QAOA, dengan simulator rangkaian dan ekspor Qiskit.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../assets/icon-192.png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><meta name="theme-color" content="#05070c">
+<style>
+@font-face{font-family:Saira;font-weight:600;src:url(../assets/saira.woff2) format("woff2");font-display:swap}@font-face{font-family:Plex;font-weight:400;src:url(../assets/plex.woff2) format("woff2");font-display:swap}@font-face{font-family:Plex;font-weight:600;src:url(../assets/plex-b.woff2) format("woff2");font-display:swap}@font-face{font-family:PlexMono;src:url(../assets/plex-mono.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#14181f;--pn:#f6f6f2;--ln:#cdd1cc;--red:#d93517;--bl:#1f55d6;--ok:#0f7a55;--mut:#59615c;--hd:Saira,"Arial Narrow",sans-serif;--mo:PlexMono,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;overflow:hidden;background:#05070c;color:var(--ink);font:400 17px/1.5 Plex,"Segoe UI",sans-serif;position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none;container-type:size;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:var(--hd);font-weight:600;line-height:1.1;margin:0}p{margin:0 0 10px}b{font-weight:600}.mono{font-family:var(--mo);font-size:15px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}sup,sub{line-height:0}
+button,input,output{font:inherit;color:inherit}button{background:#fff;border:1.5px solid var(--ink);border-radius:5px;min-height:44px;padding:5px 15px;cursor:pointer;touch-action:manipulation}button:hover{background:#e9ebe6}button:focus-visible,input:focus-visible{outline:3px solid var(--bl);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+.b1{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}.b1:hover{background:#b92a10}svg.i{width:22px;height:22px;display:block;flex:none}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.85em;margin:0 .15em}.fr i{font-style:normal;padding:0 .25em}.fr i:first-child{border-bottom:1.5px solid}.mx{display:inline-grid;vertical-align:middle;border:solid;border-width:0 1.5px;border-radius:7px;padding:1px 7px}.mx i{display:flex;gap:12px;font-style:normal;justify-content:space-between}.mx u{text-decoration:none;min-width:1.2em;text-align:center}.eq{font-size:1.1em;text-align:center;padding:9px 6px;margin:8px 0;background:#fff;border:1px solid var(--ln);border-radius:5px}
+.rot #bd,.rot .in,.rot .sc{touch-action:pan-x pan-y}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-mode="title">
+<script>
+// Ponsel yang dipegang tegak menampilkan game menyamping.
+let ROT=false,VW=innerWidth;
+function fit(){VW=innerWidth;const h=innerHeight;ROT=matchMedia('(pointer:coarse)').matches&&h>VW;const b=document.body,s=b.style;b.classList.toggle('rot',ROT);s.width=ROT?h+'px':'';s.height=ROT?VW+'px':'';s.transform=ROT?`translateX(${VW}px) rotate(90deg)`:''}
+fit();addEventListener('resize',fit);
+</script>
+<style>#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#title,#hud,#ms{display:none}[data-mode=title] #title,[data-mode=code] #ms{display:flex}[data-mode=ruang] #hud{display:block}
+#title{position:absolute;inset:0;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:16px;padding:clamp(18px,6cqh,64px) clamp(20px,6cqw,84px);color:#fff;pointer-events:none}#title>*{pointer-events:auto}#title h1{font-size:clamp(54px,min(12cqw,24cqh),150px);line-height:.86;letter-spacing:-.01em}#title p{max-width:46ch;font-size:clamp(16px,2.2cqh,20px);margin:0}#title .bt button{min-height:54px;font-size:19px;padding-inline:30px}#title .gh{background:#0006;color:#fff;border-color:#fff9}#title .gh:hover{background:#fff3}
+body:not(.siap) #title .bt{visibility:hidden}.siap #ld{display:none}.bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}</style>
+<canvas id="cv"></canvas>
+<div id="title"><h1>Odisei<br>Qubit</h1><p>Sembilan planet, satu komputer kuantum yang harus dirakit kembali. Belajar dari qubit pertama sampai memprogram aplikasi nyata.</p><div class="bt"><button id="go" class="b1">Mulai misi</button><button class="gh" id="kePal">PAL</button><button class="gh fs">Layar penuh</button></div><p id="ld">Menyiapkan antariksa…</p></div>
+<style>#hud{position:absolute;inset:0;color:#fff;pointer-events:none}#hud button{pointer-events:auto;background:#0a0f18cc;color:#fff;border-color:#ffffff66}#hud button:hover{background:#24324acc}
+#mn{position:absolute;right:12px;top:12px;display:flex;gap:7px}#mn button{padding:5px 13px;font-size:16px}#mn .ic{padding:0;width:46px;display:grid;place-items:center}#tj{position:absolute;left:12px;top:12px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:0 11px;align-items:center;min-height:54px;max-width:min(340px,46cqw)}#tj svg{grid-row:1/3}#tj b{font-family:var(--hd);font-size:18px;line-height:1.15}#tj small{font-size:14px;color:#cdd6e2}
+#spd{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-family:var(--mo);font-size:15px;text-align:center;white-space:nowrap;text-shadow:0 1px 4px #000}#spd i{display:block;width:170px;height:5px;background:#ffffff33;margin:6px auto 0}#spd u{display:block;height:100%;background:#ff5a36;width:0}
+#ap{position:absolute;right:12px;bottom:16px}.touch #dk{bottom:64px}.touch #ap{right:auto;left:50%;transform:translateX(-50%);bottom:60px}#lb{position:absolute;inset:0;overflow:hidden}#lb div{position:absolute;left:0;top:0;text-align:center;font-size:14px;line-height:1.25;text-shadow:0 1px 5px #000,0 0 2px #000;white-space:nowrap}#lb b{font-family:var(--hd);font-size:17px;display:block}
+#dk{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);display:none}#dk.show{display:block}#dk button{background:var(--red);border-color:var(--red);font-weight:600;min-height:52px;font-size:18px;padding-inline:24px}#dk button:hover{background:#b92a10}
+#stick,#gas{display:none;position:absolute}#stick.on{display:block}#stick{width:124px;height:124px;margin:-62px;border-radius:50%;border:2px solid #ffffff88;background:#ffffff14}#stick i{position:absolute;inset:32px;border-radius:50%;background:#ffffffd0}.touch #gas{display:grid}#hud #gas{right:24px;bottom:28px;width:92px;height:92px;border-radius:50%;place-items:center;font-weight:600;touch-action:none}#gas:active{background:var(--red)!important}
+#toast{position:absolute;left:50%;bottom:17%;transform:translate(-50%,14px);background:var(--ink);color:#fff;border:1px solid #ffffff44;border-radius:6px;padding:11px 18px;opacity:0;pointer-events:none;transition:.25s;max-width:min(560px,86cqw);width:max-content;z-index:60}#toast.show{opacity:1;transform:translate(-50%,0)}[data-mode=ruang] #toast{bottom:150px}#title{background:linear-gradient(90deg,#0a0d14d9,#0a0d1466 38%,transparent 62%)}[data-mode=code] #toast{left:12px;bottom:12px;max-width:calc(34cqw - 30px);font-size:15px;transform:translateY(14px)}[data-mode=code] #toast.show{transform:none}#kil{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+@container (max-height:480px){#mn button{min-height:40px;font-size:14.500px;padding:3px 10px}#mn .ic{width:42px}#tj{min-height:46px}}</style>
+<div id="hud"><div id="lb"></div><button id="tj"><svg class="i" id="qa" viewBox="0 0 24 24" fill="#ff5a36"><path d="M12 2l8 19-8-4-8 4z"/></svg><b></b><small></small></button><div id="mn"><button id="bp">Peta</button><button id="bl">Log misi</button><button id="bm">Menu</button><button class="fs ic" aria-label="Layar penuh" title="Layar penuh"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div id="dk"><button></button></div><button id="ap">Autopilot</button><div id="spd"><span></span><i><u></u></i></div><div id="stick"><i></i></div><button id="gas">Dorong</button></div><div id="kil"></div>
+
+<style>#ms{position:absolute;right:0;top:0;bottom:0;width:min(900px,66cqw);flex-direction:column;background:var(--pn);border-left:5px solid var(--red)}
+#ms>header{display:flex;align-items:center;gap:8px 14px;padding:10px 16px;background:#fff;border-bottom:1.5px solid var(--ink);flex-wrap:wrap}#ms h2{font-size:25px;flex:1 1 auto}#tb{display:flex;gap:16px;flex:1 1 100%;order:3;flex-wrap:wrap}#tb div{display:flex;align-items:center;gap:5px;font-size:15px}#tb button{min-height:36px;min-width:36px;padding:0 9px;font-size:15px}#tb .on{background:var(--ink);color:#fff}#tb .ok:not(.on){background:#d5ebe1;border-color:var(--ok);color:#0a5a3e}
+#bd{flex:1;overflow:auto;padding:16px 20px 26px;touch-action:pan-y}#bd>h3{font-size:27px;margin-bottom:8px}#bd>p{max-width:72ch}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.wg{background:#fff;border:1px solid var(--ln);border-radius:6px;padding:12px;margin:12px 0}.wg svg{display:block;max-width:100%}.pl{display:block;width:100%;max-width:520px;height:auto;margin:4px auto}.pl text,.ck_ text{font:13px Plex,sans-serif;fill:var(--ink)}.wg .kt{overflow-x:auto}.ct{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.ct button{min-height:40px}.ct span{margin-left:auto;font-family:var(--mo);font-size:15px}
+.out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.out .bl{display:flex;flex-wrap:wrap;max-width:236px;justify-content:center}
+.tn{border-top:1.5px solid var(--ink);margin-top:16px;padding-top:12px}.tn>b{display:block;margin-bottom:8px;font-size:18px}.op{display:grid;gap:7px}.op button{text-align:left;padding:8px 14px}.op .be{background:#d5ebe1;border-color:var(--ok)}.op .sa{background:#f9dcd5;border-color:var(--red)}.kt_{margin:10px 0;padding:10px 14px;border-left:4px solid var(--ok);background:#e7f3ed}.kt_.no{border-color:var(--red);background:#fbe9e4}
+.sl{display:grid;grid-template-columns:minmax(90px,150px) 1fr 74px;gap:12px;align-items:center;min-height:42px}.sl input{width:100%;accent-color:var(--red);height:32px}.sl output{font-family:var(--mo);font-size:15px;text-align:right}.ck{display:flex;align-items:center;gap:9px;min-height:40px;cursor:pointer}.ck input{width:20px;height:20px;accent-color:var(--red)}.sg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sg .on,.bx .on{background:var(--ink);color:#fff}.bx{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-family:var(--mo);margin:6px 0}.bx button{min-width:42px;padding:0 9px}.rw{display:flex;gap:8px;margin:8px 0}.rw input{color:var(--ink);flex:1;max-width:220px;border:1.5px solid var(--ink);border-radius:5px;padding:5px 11px;min-height:44px;font-size:16px;background:#fff;user-select:text;-webkit-user-select:text}.sc{overflow-x:auto}.bb{border-collapse:collapse;font:14px var(--mo);white-space:nowrap}.bb th{text-align:left;font-weight:400;padding-right:12px}.bb td{width:25px;height:25px;text-align:center;border:1px solid var(--ln)}.bb .s{background:#d5ebe1}.bb .x{background:#f4b9ab}
+.tg{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:5px}.tg li{display:flex;gap:10px;align-items:flex-start}.tg li::before{content:"";flex:none;width:19px;height:19px;border:1.5px solid var(--ink);border-radius:4px;margin-top:3px;background:#fff}.tg .ok::before{background:var(--ok);border-color:var(--ok)}.tg .ok{color:#0a5a3e}
+/* papan rangkaian */
+#kn{background:#fff;border:1.5px solid var(--ink);border-radius:6px;overflow-x:auto;touch-action:pan-x}#kn svg{display:block}#kn text,.kt text{font-family:var(--mo)}#pa{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#pa button{min-width:50px;font-family:var(--mo);touch-action:none;cursor:grab;padding:0 11px}#pa .on{background:var(--bl);border-color:var(--bl);color:#fff}#ed{background:#e6ecfb;border:1px solid #a9bcec;border-radius:6px;padding:8px 12px;margin:8px 0}#ed .sg{align-items:center;margin:2px 0}#ed button{min-height:38px;padding:0 11px}#ed .sl{min-height:38px}#ps{font-size:15px;color:var(--mut)}.ghost{position:fixed;left:0;top:0;z-index:70;pointer-events:none;background:var(--bl);color:#fff;border-radius:5px;min-width:44px;height:44px;display:grid;place-items:center;font-family:var(--mo);padding:0 8px}
+@container (max-aspect-ratio:1/1){[data-mode=code] #toast{top:12px;bottom:auto;max-width:calc(100cqw - 24px)}#ms{left:0;width:auto;top:auto;height:72%;border-left:0;border-top:5px solid var(--red)}.two{grid-template-columns:1fr}}
+@container (max-height:480px){[data-mode=code] #toast{max-width:calc(30cqw - 26px);font-size:13px;padding:7px 9px}#ms{width:70cqw}#ms>header{padding:4px 10px;gap:4px 10px;flex-wrap:nowrap}#ms h2{font-size:18px;flex:0 1 auto}#tb{order:0;flex:1 1 auto;gap:7px;flex-wrap:nowrap;justify-content:center}#tb div{gap:3px}#tb div>span{display:none}#tb button{min-height:36px;min-width:32px;padding:0 6px;font-size:14px}#ms>header>button{min-height:36px;padding:0 10px}#bd{padding:10px 14px 20px;font-size:16px}#bd>h3{font-size:21px;margin-bottom:5px}.out .bl{max-width:170px}}
+@container (max-width:1000px){.two.pp{grid-template-columns:1fr}}</style>
+<section id="ms" aria-label="Misi"><header><h2 id="jd"></h2><div id="tb"></div><button id="kl">Berangkat</button></header><div id="bd"></div></section>
+
+<style>.modal{position:absolute;inset:0;background:#05070cb8;display:none;place-items:center;padding:14px;z-index:40}.modal.show{display:grid}.card{background:var(--pn);border-top:5px solid var(--red);border-radius:6px;width:min(780px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}.card header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1.5px solid var(--ink)}.card h2{flex:1;font-size:26px}.in{overflow:auto;padding:16px 18px;touch-action:pan-y}.card h3{font-size:20px;margin:14px 0 6px}
+.pt{display:grid;gap:7px}.pt button{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;text-align:left;align-items:center;padding:8px 14px}.pt canvas,.pt i{grid-row:1/3;width:40px;height:40px;border-radius:50%}.pt b{font-family:var(--hd);font-size:19px;line-height:1.15}.pt small{font-size:14.500px;color:var(--mut)}.pt em{font-style:normal;font-family:var(--mo);font-size:14px;grid-row:1/3;grid-column:3}.pt .nx{border-color:var(--red);border-width:2.500px}
+pre{background:#14181f;color:#e8ebe6;border-radius:6px;padding:14px;overflow:auto;font:14px/1.5 var(--mo);margin:0;max-height:min(58cqh,520px);user-select:text;-webkit-user-select:text;touch-action:pan-x pan-y}.pg{height:10px;background:#dfe3dd;margin:6px 0 12px}.pg u{display:block;height:100%;background:var(--red)}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}dt{font-family:var(--mo);font-size:15px}dd{margin:0}.su{border-top:1px solid var(--ln);padding:8px 0;display:grid;grid-template-columns:60px 1fr;gap:10px}.su b{font-family:var(--hd);font-size:19px}
+@container (max-height:480px){.card header{padding:5px 12px}.card h2{font-size:20px}.in{padding:10px 12px}}</style>
+<div class="modal" id="mo"><div class="card"><header><h2 id="mj"></h2><button id="mx">Tutup</button></header><div class="in" id="mi"></div></div></div>
+<div id="toast" role="status"></div>
+<script src="../assets/three.min.js"></script>
+<script>
+if(!window.THREE)document.querySelector('#ld').textContent='Gagal memuat 3D. Periksa internet, lalu muat ulang halaman.';
+else{
+/* ---------- Simulator rangkaian kuantum (statevector) ----------
+   Urutan qubit: q0 adalah kawat paling atas dan angka paling kiri pada |q0 q1 ...>. */
+const PI=Math.PI,R2=Math.SQRT1_2;
+const C1={ // matriks 2x2: [a,b,c,d], tiap unsur [re,im]
+ H:()=>[[R2,0],[R2,0],[R2,0],[-R2,0]],X:()=>[[0,0],[1,0],[1,0],[0,0]],Y:()=>[[0,0],[0,-1],[0,1],[0,0]],Z:()=>C1.P(PI),S:()=>C1.P(PI/2),SDG:()=>C1.P(-PI/2),T:()=>C1.P(PI/4),TDG:()=>C1.P(-PI/4),
+ P:t=>[[1,0],[0,0],[0,0],[Math.cos(t),Math.sin(t)]],RX:t=>[[Math.cos(t/2),0],[0,-Math.sin(t/2)],[0,-Math.sin(t/2)],[Math.cos(t/2),0]],RY:t=>[[Math.cos(t/2),0],[-Math.sin(t/2),0],[Math.sin(t/2),0],[Math.cos(t/2),0]],RZ:t=>[[Math.cos(t/2),-Math.sin(t/2)],[0,0],[0,0],[Math.cos(t/2),Math.sin(t/2)]]};
+// nq: banyak qubit, ang: bersudut, nama: keterangan
+const GT={H:{nq:1,nama:'Hadamard: membuat superposisi'},X:{nq:1,nama:'X: membalik |0⟩ dan |1⟩'},Y:{nq:1,nama:'Y: rotasi π di sumbu Y'},Z:{nq:1,nama:'Z: membalik tanda |1⟩'},S:{nq:1,nama:'S: fase π/2'},SDG:{nq:1,nama:'S†: fase −π/2',s:'S†'},T:{nq:1,nama:'T: fase π/4'},TDG:{nq:1,nama:'T†: fase −π/4',s:'T†'},P:{nq:1,ang:1,nama:'P(φ): menambah fase φ pada |1⟩'},RX:{nq:1,ang:1,nama:'RX(θ): rotasi di sumbu X'},RY:{nq:1,ang:1,nama:'RY(θ): rotasi di sumbu Y'},RZ:{nq:1,ang:1,nama:'RZ(θ): rotasi di sumbu Z'},
+ CX:{nq:2,nama:'CNOT: membalik target jika kontrol 1'},CZ:{nq:2,nama:'CZ: tanda minus pada |11⟩'},CP:{nq:2,ang:1,nama:'CP(φ): fase φ pada |11⟩'},SWAP:{nq:2,nama:'SWAP: menukar dua qubit'},RZZ:{nq:2,ang:1,nama:'RZZ(θ): interaksi ZZ'},CCX:{nq:3,nama:'Toffoli: membalik target jika kedua kontrol 1'},CCZ:{nq:3,nama:'CCZ: tanda minus pada |111⟩'},CSWAP:{nq:3,nama:'Fredkin: menukar jika kontrol 1'},U:{nq:0,nama:'Orakel'}};
+const nol=n=>{const N=1<<n,s={n,re:new Float64Array(N),im:new Float64Array(N)};s.re[0]=1;return s},salin=s=>({n:s.n,re:s.re.slice(),im:s.im.slice()}),bit=(n,q)=>1<<(n-1-q);
+function app1(s,m,t,cs=[]){const b=bit(s.n,t),c=cs.reduce((a,q)=>a|bit(s.n,q),0),{re,im}=s;for(let i=0;i<re.length;i++){if(i&b||(i&c)!==c)continue;const j=i|b,a=re[i],x=im[i],d=re[j],y=im[j];
+  re[i]=m[0][0]*a-m[0][1]*x+m[1][0]*d-m[1][1]*y;im[i]=m[0][0]*x+m[0][1]*a+m[1][0]*y+m[1][1]*d;re[j]=m[2][0]*a-m[2][1]*x+m[3][0]*d-m[3][1]*y;im[j]=m[2][0]*x+m[2][1]*a+m[3][0]*y+m[3][1]*d}}
+function op(s,o){const{g,q,a}=o;if(g==='U'){o.sub.forEach(x=>op(s,x));return s}
+  if(C1[g])app1(s,C1[g](a),q[0]);else if(g==='CX')app1(s,C1.X(),q[1],[q[0]]);else if(g==='CZ')app1(s,C1.Z(),q[1],[q[0]]);else if(g==='CP')app1(s,C1.P(a),q[1],[q[0]]);else if(g==='CCX')app1(s,C1.X(),q[2],[q[0],q[1]]);else if(g==='CCZ')app1(s,C1.Z(),q[2],[q[0],q[1]]);
+  else if(g==='SWAP'){app1(s,C1.X(),q[1],[q[0]]);app1(s,C1.X(),q[0],[q[1]]);app1(s,C1.X(),q[1],[q[0]])}else if(g==='CSWAP'){app1(s,C1.X(),q[1],[q[2]]);app1(s,C1.X(),q[2],[q[0],q[1]]);app1(s,C1.X(),q[1],[q[2]])}
+  else if(g==='RZZ'){app1(s,C1.X(),q[1],[q[0]]);app1(s,C1.RZ(a),q[1]);app1(s,C1.X(),q[1],[q[0]])}return s}
+const jalan=(n,ops,s=nol(n))=>{ops.forEach(o=>op(s,o));return s};
+const sdt=t=>{t=t.replace(/\s/g,'');const m=t.match(/^(-?)(\d*\.?\d*)pi(?:\/(\d+))?$/);return m?(m[1]?-1:1)*(m[2]?+m[2]:1)*PI/(m[3]?+m[3]:1):+t};
+// "H0 CX01 RY0(pi/3)" -> daftar gerbang; "[nama:CX02 CX12]" -> kotak orakel
+const urai=t=>{const o=[];for(const m of(t||'').matchAll(/\[([^:\]]+):([^\]]*)\]|([A-Z]+)(\d+)(?:\(([^)]*)\))?/g)){if(m[1]){const sub=urai(m[2]);o.push({g:'U',nm:m[1],sub,q:[...new Set(sub.flatMap(x=>x.q))].sort()})}else o.push({g:m[3],q:[...m[4]].map(Number),...(m[5]?{a:sdt(m[5])}:{})})}return o};
+const peluang=s=>Array.from(s.re,(x,i)=>x*x+s.im[i]**2),tumpang=(a,b)=>{let r=0,m=0;for(let i=0;i<a.re.length;i++){r+=a.re[i]*b.re[i]+a.im[i]*b.im[i];m+=a.re[i]*b.im[i]-a.im[i]*b.re[i]}return r*r+m*m};
+const ket=(i,n)=>i.toString(2).padStart(n,'0');
+function rho(s,qs){const k=qs.length,D=1<<k,r=[...Array(D)].map(()=>[...Array(D)].map(()=>[0,0])),M=qs.reduce((a,q)=>a|bit(s.n,q),0),sub=x=>qs.reduce((v,q,i)=>v|(x&bit(s.n,q)?1<<(k-1-i):0),0);const ex=v=>qs.reduce((x,q,i)=>x|(v&(1<<(k-1-i))?bit(s.n,q):0),0);
+  for(let i=0;i<s.re.length;i++){const a=sub(i),rest=i&~M;for(let b=0;b<D;b++){const j=rest|ex(b);r[a][b][0]+=s.re[i]*s.re[j]+s.im[i]*s.im[j];r[a][b][1]+=s.im[i]*s.re[j]-s.re[i]*s.im[j]}}return r}
+const bola=(s,q)=>{const r=rho(s,[q]);return[2*r[1][0][0],2*r[1][0][1],r[0][0][0]-r[1][1][0]]};
+// kesetiaan keadaan tereduksi terhadap keadaan murni
+const fidR=(s,qs,t)=>{const r=rho(s,qs);let f=0;for(let i=0;i<t.re.length;i++)for(let j=0;j<t.re.length;j++){const[a,b]=r[i][j],c=t.re[i]*t.re[j]+t.im[i]*t.im[j],d=t.re[i]*t.im[j]-t.im[i]*t.re[j];f+=a*c-b*d}return f};
+const fidU=(n,A,B)=>{let r=0,m=0;const N=1<<n;for(let i=0;i<N;i++){const a=nol(n),b=nol(n);a.re[0]=b.re[0]=0;a.re[i]=b.re[i]=1;jalan(n,A,a);jalan(n,B,b);for(let k=0;k<N;k++){r+=a.re[k]*b.re[k]+a.im[k]*b.im[k];m+=a.re[k]*b.im[k]-a.im[k]*b.re[k]}}return(r*r+m*m)/N/N};
+const cacah=(p,shots)=>{const c=new Array(p.length).fill(0);for(let i=0;i<shots;i++){let r=Math.random(),k=0;while(k<p.length-1&&(r-=p[k])>0)k++;c[k]++}return c};
+/* sudut sebagai pecahan π */
+const spi=a=>{if(Math.abs(a)<1e-9)return'0';for(const d of[1,2,3,4,5,6,8,12,16,24]){const k=a/PI*d;if(Math.abs(k-Math.round(k))<1e-6){const r=Math.round(k),z=Math.abs(r);return(r<0?'−':'')+(z===1?'':z)+'π'+(d>1?'/'+d:'')}}return a.toFixed(2)};
+const spy=a=>{const t=spi(a);return t==='0'?'0':/π/.test(t)?t.replace('−','-').replace(/^(-?)(\d+)π/,'$1$2*pi').replace('π','pi'):String(+a.toFixed(6))};
+/* ekspor ke Qiskit */
+const QN={SDG:'sdg',TDG:'tdg'};
+const baris=(o,v='qc')=>o.g==='U'?[`# orakel ${o.nm}`,...o.sub.flatMap(x=>baris(x,v))]:[`${v}.${QN[o.g]||o.g.toLowerCase()}(${[...(o.a!==undefined?[spy(o.a)]:[]),...o.q].join(', ')})`];
+const qiskit=(n,ops,shots=1000)=>`from math import pi
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+from qiskit.quantum_info import Statevector
+
+qc = QuantumCircuit(${n})
+${ops.flatMap(o=>baris(o)).join('\n')}
+
+# Qiskit menulis q0 di paling KANAN. [::-1] membalik
+# urutan supaya sama dengan tampilan di game.
+for k, a in Statevector(qc).to_dict().items():
+    print(k[::-1], a)
+
+qc.measure_all()
+hasil = StatevectorSampler().run([qc], shots=${shots}).result()
+cacah = hasil[0].data.meas.get_counts()
+print({k[::-1]: v for k, v in cacah.items()})
+`;
+/* ---------- Misi lab ----------
+   n qubit; pre/mid/post: gerbang terkunci di awal, tengah, akhir; pal: gerbang yang boleh dipakai; max: batas gerbang;
+   cek: S keadaan, U matriks, P peluang, R keadaan tereduksi {q, t}. Di sol, "#" menandai letak bagian mid. */
+const LAB=[
+[{j:'Membalik qubit',n:1,pal:'X H',sol:'X0',max:1,cek:'S',t:'Qubit mulai dari |0⟩. Ubah menjadi <b>|1⟩</b>.',h:'Gerbang X adalah NOT versi kuantum: kutub utara berpindah ke kutub selatan.'},
+ {j:'Superposisi seimbang',n:1,pal:'X H Z',sol:'H0',max:1,cek:'S',t:'Siapkan <b>|+⟩ = (|0⟩ + |1⟩)/√2</b>, sehingga peluang 0 dan 1 sama besar.',h:'Hadamard memutar kutub utara ke khatulistiwa bola Bloch.'},
+ {j:'Tanda yang tersembunyi',n:1,pal:'X H',sol:'X0 H0',max:2,cek:'S',t:'Siapkan <b>|−⟩ = (|0⟩ − |1⟩)/√2</b>. Peluangnya sama dengan |+⟩, tetapi keadaannya berbeda.',h:'H|0⟩ = |+⟩ dan H|1⟩ = |−⟩. Apa yang harus terjadi sebelum H?'},
+ {j:'Peluang sesuai pesanan',n:1,pal:'RY',sol:'RY0(pi/3)',max:1,cek:'P',t:'Atur agar peluang mengukur 1 tepat <b>25%</b>.',h:'RY(θ)|0⟩ punya P(1) = sin²(θ/2). Cari θ agar sin(θ/2) = 1/2.'}],
+[{j:'X tanpa gerbang X',n:1,pal:'H Z',sol:'H0 Z0 H0',max:3,cek:'U',t:'Buat rangkaian yang <b>setara dengan X</b> hanya dari H dan Z.',h:'H menukar sumbu X dan Z. Apit Z dengan dua H.'},
+ {j:'Fase imajiner',n:1,pal:'H S T Z',sol:'H0 S0',max:2,cek:'S',t:'Siapkan <b>|+i⟩ = (|0⟩ + i|1⟩)/√2</b>.',h:'S menambah fase π/2, yaitu faktor i, pada |1⟩. Buat superposisi dulu.'},
+ {j:'Y dari H dan S',n:1,pal:'H S',sol:'H0 S0 S0 H0 S0 S0',max:6,cek:'U',t:'Buat rangkaian yang setara dengan <b>Y</b> (fase global diabaikan) hanya dari H dan S.',h:'S·S = Z, dan H·Z·H = X. Lalu Y sama dengan gabungan X dan Z, kecuali fase global.'},
+ {j:'Kalibrasi interferometer',n:1,pre:'H0 P0(pi/3)',pal:'H P',sol:'P0(2pi/3) H0',max:2,cek:'S',t:'Sinyal sudah mendapat fase π/3. Tambahkan fase dan satu H agar hasil ukur <b>selalu 1</b>.',h:'H mengubah |−⟩ menjadi |1⟩. Fase total yang dibutuhkan adalah π.'}],
+[{j:'Pasangan Bell',n:2,pal:'H X CX',sol:'H0 CX01',max:2,cek:'S',t:'Siapkan <b>|Φ⁺⟩ = (|00⟩ + |11⟩)/√2</b>. Perhatikan panah Bloch tiap qubit sesudahnya.',h:'Buat superposisi pada kontrol, lalu CNOT.'},
+ {j:'Singlet',n:2,pal:'H X Z CX',sol:'X0 H0 X1 CX01',max:4,cek:'S',t:'Siapkan <b>|Ψ⁻⟩ = (|01⟩ − |10⟩)/√2</b>.',h:'Mulai dari |11⟩, lalu jalankan resep pasangan Bell.'},
+ {j:'GHZ tiga kapal',n:3,pal:'H X CX',sol:'H0 CX01 CX12',max:3,cek:'S',t:'Jalin tiga kapal: <b>(|000⟩ + |111⟩)/√2</b>.',h:'Sebarkan keterikatan berantai dengan CNOT.'},
+ {j:'SWAP dari CNOT',n:2,pal:'CX',sol:'CX01 CX10 CX01',max:3,cek:'U',t:'Buat rangkaian yang <b>menukar dua qubit</b> hanya dari CNOT.',h:'Seperti trik XOR untuk menukar dua variabel: bolak-balik arah kontrolnya.'}],
+[{j:'Superdense coding',n:2,pre:'H0 CX01',pal:'H X Z CX',sol:'X0 Z0 CX01 H0',max:4,cek:'S',t:'Alice (q0) dan Bob (q1) berbagi pasangan Bell. Kodekan pesan di q0 saja, lalu dekode agar Bob membaca <b>11</b>.',h:'Alice memakai X dan Z pada q0. Bob membalik resep pasangan Bell: CNOT lalu H.'},
+ {j:'Teleportasi',n:3,pre:'RY0(pi/3) H1 CX12',pal:'H X CX CZ',sol:'CX01 H0 CX12 CZ02',max:4,cek:'R',q:[2],tg:'RY0(pi/3)',t:'Pindahkan keadaan q0 (Alice) ke <b>q2 (Bob)</b>. Koreksi klasik diganti gerbang terkontrol dari q1 dan q0.',h:'Pengukuran Bell: CNOT q0 ke q1, lalu H pada q0. Koreksi: X dikontrol q1, Z dikontrol q0.'},
+ {j:'Penukaran keterikatan',n:4,pre:'H0 CX01 H2 CX23',pal:'H X CX CZ',sol:'CX12 H1 CX23 CZ13',max:4,cek:'R',q:[0,3],tg:'H0 CX01',t:'q0–q1 dan q2–q3 sudah terikat. Buat <b>q0 dan q3</b> menjadi pasangan Bell padahal tidak pernah berinteraksi langsung.',h:'Ini teleportasi q1 lewat pasangan q2–q3. Inilah prinsip repeater kuantum.'}],
+[{j:'Phase kickback',n:2,pre:'X1 H1',pal:'H X CX',sol:'H0 CX01',max:2,cek:'S',t:'Target q1 sudah |−⟩. Ubah <b>q0 menjadi |−⟩</b> dengan CNOT, tanpa menyentuh q1 langsung.',h:'CNOT dengan target |−⟩ memantulkan tanda minus ke kontrol.'},
+ {j:'Algoritma Deutsch',n:2,mid:'[U_f:CX01]',pal:'H X',sol:'X1 H0 H1 # H0',max:4,cek:'R',q:[0],tg:'X0',t:'Orakel f(x) = x itu seimbang. Dengan <b>satu panggilan</b>, buat q0 terbaca 1.',h:'Siapkan q0 = |+⟩ dan q1 = |−⟩ sebelum orakel. Sesudahnya H pada q0.'},
+ {j:'Deutsch–Jozsa',n:3,mid:'[U_f:CX02 CX12]',pal:'H X',sol:'X2 H0 H1 H2 # H0 H1',max:6,cek:'R',q:[0,1],tg:'X0 X1',t:'f(x₀,x₁) = x₀ ⊕ x₁. Rangkai agar q0q1 terbaca <b>11</b>: bukan 00 berarti f seimbang.',h:'Polanya sama dengan Deutsch: q2 menjadi |−⟩, qubit masukan diapit H.'},
+ {j:'Membuat orakel Bernstein–Vazirani',n:4,pre:'X3 H0 H1 H2 H3',post:'H0 H1 H2',pal:'CX Z',sol:'CX03 CX23',max:2,cek:'R',q:[0,1,2],tg:'X0 X2',t:'Isi bagian orakel untuk string rahasia <b>s = 101</b>, yaitu f(x) = s·x mod 2. Keluarannya harus 101.',h:'Setiap bit 1 pada s menjadi satu CNOT dari qubit itu ke q3.'}],
+[{j:'Menandai |11⟩',n:2,pre:'H0 H1',pal:'H X CZ',sol:'CZ01',max:1,cek:'S',t:'Buat orakel yang memberi <b>tanda minus pada |11⟩</b> saja.',h:'Ada satu gerbang dua-qubit yang melakukannya persis.'},
+ {j:'Menandai |10⟩',n:2,pre:'H0 H1',pal:'H X CZ',sol:'X1 CZ01 X1',max:3,cek:'S',t:'Sekarang tandai <b>|10⟩</b>.',h:'Ubah |10⟩ menjadi |11⟩ sementara dengan X, tandai, lalu kembalikan.'},
+ {j:'Difuser Grover',n:2,pre:'H0 H1 CZ01',pal:'H X Z CZ',sol:'H0 H1 X0 X1 CZ01 X0 X1 H0 H1',max:9,cek:'S',t:'Orakel sudah menandai |11⟩. Tambahkan <b>difuser</b> agar hasil ukur pasti 11.',h:'Difuser = H semua, tandai |00⟩, H semua. Menandai |00⟩ berarti CZ yang diapit X.'},
+ {j:'Orakel tiga qubit',n:3,pre:'H0 H1 H2',pal:'X H CCZ',sol:'X1 CCZ012 X1',max:3,cek:'S',t:'Tandai <b>|101⟩</b> di antara 8 kemungkinan.',h:'CCZ menandai |111⟩. Qubit mana yang bernilai 0 pada 101?'}],
+[{j:'Keadaan Fourier',n:2,pal:'H S Z T',sol:'H0 Z0 H1 S1',max:4,cek:'S',t:'Siapkan hasil QFT dari |01⟩: fase bertambah <b>π/2</b> tiap langkah, yaitu (|00⟩ + i|01⟩ − |10⟩ − i|11⟩)/2.',h:'Keadaan ini dapat dipisah: q0 = |−⟩ dan q1 = |+i⟩.'},
+ {j:'QFT dua qubit',n:2,pal:'H CP SWAP',sol:'H0 CP10(pi/2) H1 SWAP01',max:4,cek:'U',t:'Bangun <b>QFT dua qubit</b> lengkap dengan penukaran di akhir.',h:'H pada q0, fase terkontrol π/2, H pada q1, lalu SWAP.'},
+ {j:'Membaca fase',n:3,pre:'X2 H0 H1 CP02(pi) CP12(pi/2)',pal:'H CP SWAP',sol:'SWAP01 H1 CP01(-pi/2) H0',max:4,cek:'S',t:'Fase 1/4 sudah tertulis di q0q1. Terapkan <b>QFT balik</b> agar terbaca 01.',h:'Jalankan QFT dua qubit dari belakang, dengan sudut −π/2.'},
+ {j:'Kali 2 modulo 15',n:4,pal:'SWAP',sol:'SWAP01 SWAP12 SWAP23',max:3,cek:'U',t:'Inti algoritma Shor untuk N = 15. Buat <b>|x⟩ → |2x mod 15⟩</b> dengan menggeser bit ke kiri secara memutar. q0 adalah bit terbesar.',h:'1000 menjadi 0001. Pindahkan bit q0 turun satu per satu dengan SWAP.'}],
+[{j:'Kode pengulangan',n:3,pre:'RY0(pi/3)',pal:'CX H X',sol:'CX01 CX02',max:2,cek:'S',t:'Sandikan qubit logis menjadi <b>α|000⟩ + β|111⟩</b>. Ini bukan menyalin!',h:'Sebarkan nilai q0 dengan dua CNOT.'},
+ {j:'Mengukur sindrom',n:5,pre:'RY0(pi/3) CX01 CX02 X1',pal:'CX',sol:'CX03 CX13 CX14 CX24',max:4,cek:'S',t:'Galat X terjadi pada q1. Tulis paritas <b>q0⊕q1 ke q3</b> dan <b>q1⊕q2 ke q4</b> tanpa mengukur data.',h:'Setiap paritas memerlukan dua CNOT menuju qubit bantu.'},
+ {j:'Memulihkan qubit',n:3,pre:'RY0(pi/3) CX01 CX02 X0',pal:'CX CCX X',sol:'CX01 CX02 CCX120',max:3,cek:'R',q:[0],tg:'RY0(pi/3)',t:'Galat X mengenai q0. Dekode dan <b>pulihkan keadaan q0</b>.',h:'Balik penyandian, lalu Toffoli dari q1 dan q2 ke q0.'},
+ {j:'Kode pembalik fase',n:3,pre:'RY0(pi/3)',pal:'CX H Z',sol:'CX01 CX02 H0 H1 H2',max:5,cek:'S',t:'Galat Z tidak terlihat oleh kode tadi. Sandikan menjadi <b>α|+++⟩ + β|−−−⟩</b>.',h:'H mengubah galat Z menjadi galat X. Sandikan seperti tadi, lalu pindah basis.'}],
+[{j:'Interaksi ZZ',n:2,pal:'CX RZ',sol:'CX01 RZ1(pi/2) CX01',max:3,cek:'U',t:'Perangkat keras jarang punya RZZ langsung. Buat <b>RZZ(π/2)</b> dari CNOT dan RZ.',h:'CNOT menghitung paritas ke target, RZ memberi fase, CNOT lagi membatalkannya.'},
+ {j:'Satu lapis QAOA',n:3,pre:'H0 H1 H2',pal:'RZZ RX',sol:'RZZ01(pi/4) RZZ12(pi/4) RX0(pi/2) RX1(pi/2) RX2(pi/2)',max:5,cek:'S',t:'Graf garis dengan sisi 0–1 dan 1–2. Pasang lapis biaya <b>RZZ(π/4)</b> tiap sisi, lalu lapis pencampur <b>RX(π/2)</b> tiap qubit.',h:'Satu RZZ untuk setiap sisi graf, satu RX untuk setiap simpul.'},
+ {j:'Ansatz molekul H₂',n:2,pal:'X RY CX',sol:'X1 RY0(pi/8) CX01',max:3,cek:'S',t:'Siapkan <b>cos(π/16)|01⟩ + sin(π/16)|10⟩</b>: konfigurasi dasar ditambah sedikit eksitasi ganda.',h:'Mulai dari |01⟩, putar q0 sebesar π/8, lalu CNOT dari q0 ke q1.'},
+ {j:'Mengukur di basis Y',n:1,pre:'H0 S0',pal:'H S SDG',sol:'SDG0 H0',max:2,cek:'S',t:'Detektor hanya mengukur Z. Ubah basis agar <b>|+i⟩ terbaca 0</b>. VQE memerlukan ini untuk suku Y.',h:'Batalkan fase dengan S†, lalu H membawa sumbu X ke sumbu Z.'}]];
+LAB.forEach(p=>p.forEach(L=>{L.pal=L.pal.split(' ');L.S=L.sol.split('#');L.penuh=[...urai(L.pre),...urai(L.S[0]),...urai(L.mid),...urai(L.S[1]),...urai(L.post)]}));
+// nilai 0..1 kecocokan rangkaian pemain dengan target
+function cocok(L,ops){const a=jalan(L.n,ops),b=jalan(L.n,L.penuh);if(L.cek==='U')return fidU(L.n,ops,L.penuh);if(L.cek==='R')return fidR(a,L.q,jalan(L.q.length,urai(L.tg)));if(L.cek==='P'){const p=peluang(a),q=peluang(b);return 1-p.reduce((s,x,i)=>s+Math.abs(x-q[i]),0)/2}return tumpang(a,b)}
+/* ---------- Planet, materi, ujian, suar sejarah ---------- */
+const FR=(a,b)=>`<span class="fr"><i>${a}</i><i>${b}</i></span>`,MX=r=>`<span class="mx">${r.map(b=>`<i>${b.map(x=>`<u>${x}</u>`).join('')}</i>`).join('')}</span>`;
+// peraga w: step = rangkaian dijalankan selangkah demi selangkah; putar, ukur, interf, grover, periode, kode, tumbuh, energi
+const PL=[
+{n:'Blocha',s:'Qubit dan superposisi',mod:'Inti qubit',c:'Kapal Arunika kehilangan sembilan modul komputer kuantumnya. Inti qubit terdeteksi di Blocha, planet bercincin lintang dan bujur.',ap:'qrng',
+ m:[{j:'Dari bit ke qubit',t:'Bit klasik bernilai 0 atau 1. <b>Qubit</b> adalah vektor satuan di ruang kompleks dua dimensi:<div class="eq">|ψ⟩ = α|0⟩ + β|1⟩, &nbsp; |α|² + |β|² = 1</div>α dan β disebut <b>amplitudo</b>. Nilainya bilangan kompleks, jadi bisa negatif atau imajiner.',w:['putar'],q:'Jika α = 0,6 dan β = 0,8i, apakah keadaan ini sah?',o:['Ya, karena 0,36 + 0,64 = 1','Tidak, karena 0,6 + 0,8 ≠ 1','Tidak, karena β imajiner'],a:0,k:'Yang harus berjumlah 1 adalah kuadrat besar amplitudo.'},
+  {j:'Pengukuran dan aturan Born',t:'Mengukur qubit memberi <b>0 dengan peluang |α|²</b> dan <b>1 dengan peluang |β|²</b>. Sesudahnya keadaan runtuh ke hasil itu. Satu pengukuran hanya memberi satu bit, jadi kita mengulang rangkaian berkali-kali (<i>shots</i>).',w:['ukur',1,'RY0(pi/3)'],q:'Setelah terukur 1, qubit yang sama langsung diukur lagi. Hasilnya?',o:['Pasti 1','25% bernilai 1','Acak 50:50'],a:0,k:'Keadaannya sudah runtuh menjadi |1⟩.'},
+  {j:'Bola Bloch',t:'Fase global tidak teramati, jadi keadaan satu qubit cukup ditulis dengan dua sudut:<div class="eq">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</div>θ dihitung dari kutub utara |0⟩, φ mengelilingi khatulistiwa. Dua keadaan <b>ortogonal</b> selalu berada di titik yang berseberangan.',w:['putar'],q:'Di mana letak |+⟩ dan |−⟩?',o:['Berseberangan di khatulistiwa','Di kutub utara dan selatan','Di titik yang sama'],a:0,k:'Keduanya punya θ = π/2, dengan φ = 0 dan φ = π.'},
+  {j:'Gerbang Hadamard',t:`Gerbang kuantum adalah <b>matriks uniter</b>: panjang vektor tetap dan selalu bisa dibalik.<div class="eq">H = ${FR(1,'√2')} ${MX([[1,1],[1,'−1']])}</div>H|0⟩ = |+⟩ dan H|1⟩ = |−⟩. Jalankan H dua kali dan lihat apa yang terjadi.`,w:['step',1,'H0 H0'],q:'Mengapa H·H mengembalikan |0⟩, bukan hasil acak?',o:['Amplitudo |1⟩ saling meniadakan','H kedua mengukur qubit','Kebetulan simulator'],a:0,k:'Inilah interferensi: 1/2 − 1/2 = 0 untuk |1⟩. Koin klasik yang dilempar dua kali tidak bisa begini.'}]},
+{n:'Fasea',s:'Gerbang dan interferensi',mod:'Pengatur fase',c:'Fasea diselimuti gelombang yang saling menguatkan dan meniadakan. Pengatur fase tersembunyi di antara lapisannya.',ap:'ramsey',
+ m:[{j:'Fase relatif',t:'|+⟩ dan |−⟩ memberi peluang sama jika diukur di basis Z, tetapi <b>fase relatifnya</b> berbeda. Fase <b>global</b> e<sup>iγ</sup>|ψ⟩ tidak pernah teramati. Fase relatif bisa diubah menjadi peluang dengan gerbang H.',w:['step',1,'H0 Z0 H0'],q:'Manakah pasangan yang tidak dapat dibedakan oleh pengukuran apa pun?',o:['|1⟩ dan −|1⟩','|+⟩ dan |−⟩','|0⟩ dan |+⟩'],a:0,k:'Keduanya hanya berbeda fase global.'},
+  {j:'Keluarga gerbang fase',t:`<div class="eq">P(φ) = ${MX([[1,0],[0,'e<sup>iφ</sup>']])}</div>Z = P(π), S = P(π/2), T = P(π/4). Semuanya memutar bola Bloch mengelilingi sumbu Z tanpa mengubah peluang 0 dan 1.`,w:['step',1,'H0 T0 T0 T0 T0'],q:'Berapa gerbang T yang setara dengan satu Z?',o:['4','2','8'],a:0,k:'4 × π/4 = π.'},
+  {j:'Interferensi',t:'Interferometer kuantum: H membelah, fase φ bekerja pada satu jalur, H menggabungkan kembali.<div class="eq">P(0) = cos²(φ/2)</div>Geser φ dan lihat peluang berayun. Semua algoritma kuantum mengatur interferensi agar jawaban salah saling meniadakan.',w:['interf'],q:'Pada φ berapa P(0) menjadi nol?',o:['π','π/2','2π'],a:0,k:'cos²(π/2) = 0.'},
+  {j:'Rotasi dan universalitas',t:`Rotasi umum: R<sub>n</sub>(θ) = cos(θ/2) I − i sin(θ/2) (n·σ). Setiap gerbang satu qubit bisa ditulis sebagai <b>RZ·RY·RZ</b>. Himpunan {H, T, CNOT} sudah <b>universal</b>: bisa mendekati rangkaian apa pun sedekat yang diinginkan.`,w:['step',1,'RY0(pi/3) RZ0(pi/2) RY0(pi/3)'],q:'RX(2π) menghasilkan −I. Apakah efeknya pada satu qubit teramati?',o:['Tidak, hanya fase global','Ya, qubit terbalik','Ya, peluangnya berubah'],a:0,k:'Namun jika dikontrol oleh qubit lain, fase itu menjadi relatif dan teramati.'}]},
+{n:'Belluna',s:'Keterikatan',mod:'Penaut qubit',c:'Belluna adalah planet kembar. Apa yang terukur di satu planet selalu terkait dengan kembarannya.',ap:'chsh',
+ m:[{j:'Banyak qubit',t:'Keadaan gabungan memakai <b>hasil kali tensor</b>. Dua qubit punya 4 amplitudo: |00⟩, |01⟩, |10⟩, |11⟩. Secara umum <b>n qubit memerlukan 2ⁿ amplitudo</b>, dan itulah yang membuat simulasi klasik cepat kewalahan.',w:['tumbuh'],q:'Berapa amplitudo untuk 10 qubit?',o:['1.024','20','100'],a:0,k:'2¹⁰ = 1.024.'},
+  {j:'CNOT',t:`CNOT membalik target jika kontrol bernilai 1:<div class="eq">|a, b⟩ → |a, a ⊕ b⟩</div>Kalau kontrolnya superposisi, kedua kemungkinan berjalan sekaligus dan qubit menjadi terkait.`,w:['step',2,'H0 CX01'],q:'Apa hasil CNOT pada |10⟩ (kontrol q0)?',o:['|11⟩','|10⟩','|00⟩'],a:0,k:'Kontrol bernilai 1, jadi target dibalik.'},
+  {j:'Keadaan terikat',t:'|Φ⁺⟩ = (|00⟩ + |11⟩)/√2 tidak bisa ditulis sebagai |a⟩⊗|b⟩. Keadaan seperti ini disebut <b>terikat</b> (<i>entangled</i>). Lihat panah Bloch: masing-masing menyusut menjadi <b>nol</b>. Satu qubit saja tampak acak penuh, informasinya ada di korelasi.',w:['ukur',2,'H0 CX01'],q:'Bagaimana peluang hasil jika hanya q0 yang diukur?',o:['50% nol, 50% satu','Pasti 0','Tergantung jarak ke q1'],a:0,k:'Keadaan tereduksinya campuran maksimal.'},
+  {j:'Bukan sinyal lebih cepat dari cahaya',t:'Mengukur q0 langsung menentukan hasil q1, tetapi hasil itu <b>acak</b> dan tidak bisa dipilih. Jadi keterikatan tidak mengirim pesan. <b>Teorema tanpa-kloning</b> juga melarang penyalinan keadaan kuantum yang tidak diketahui.',w:['step',2,'RY0(pi/3) CX01'],q:'CNOT pada α|0⟩+β|1⟩ dan |0⟩ menghasilkan?',o:['α|00⟩ + β|11⟩','Dua salinan α|0⟩+β|1⟩','α|01⟩ + β|10⟩'],a:0,k:'Itu keadaan terikat, bukan dua salinan.'}]},
+{n:'Telepora',s:'Protokol komunikasi',mod:'Antena kuantum',c:'Gerbang raksasa mengitari Telepora. Jaringan komunikasi aman antarplanet pernah dikendalikan dari sini.',ap:'bb84',
+ m:[{j:'Superdense coding',t:'Dengan berbagi satu pasangan Bell, Alice dapat mengirim <b>2 bit klasik dengan 1 qubit</b>. I, X, Z, dan ZX pada qubitnya mengubah |Φ⁺⟩ menjadi empat keadaan Bell yang saling ortogonal.',w:['step',2,'H0 CX01 X0 Z0 CX01 H0'],q:'Mengapa Bob bisa membedakan keempatnya?',o:['Empat keadaan Bell ortogonal','Bob menyalin qubit','Alice mengirim kunci rahasia'],a:0,k:'Keadaan ortogonal selalu bisa dibedakan dengan sempurna.'},
+  {j:'Teleportasi',t:'Teleportasi memindahkan <b>keadaan</b>, bukan materi. Alice mengukur qubitnya bersama separuh pasangan Bell, lalu mengirim <b>2 bit klasik</b>. Bob melakukan koreksi X dan Z. Keadaan asli di Alice hilang, sesuai teorema tanpa-kloning.',w:['step',3,'RY0(pi/3) H1 CX12 CX01 H0 CX12 CZ02'],q:'Apa yang mencegah teleportasi melebihi kecepatan cahaya?',o:['Bob menunggu 2 bit klasik','Qubitnya harus dingin','Pasangan Bell cepat rusak'],a:0,k:'Tanpa dua bit itu, keadaan di Bob tampak acak penuh.'},
+  {j:'BB84',t:'<b>Distribusi kunci kuantum</b>: Alice mengirim bit acak dalam basis acak, Z (|0⟩,|1⟩) atau X (|+⟩,|−⟩). Bob mengukur dalam basis acak. Mereka mengumumkan basisnya, lalu menyimpan bit yang basisnya sama.',w:['ukur',1,'X0 H0'],q:'Alice mengirim |−⟩ dan Bob mengukur di basis Z. Hasilnya?',o:['Acak 50:50','Pasti 1','Pasti 0'],a:0,k:'Basis berbeda berarti hasilnya acak. Bit seperti ini dibuang.'},
+  {j:'Mendeteksi penyadap',t:'Eve harus menebak basis. Setengah tebakannya salah dan merusak keadaan, lalu setengahnya lagi menghasilkan bit salah. Pada bit yang disimpan, galatnya menjadi<div class="eq">QBER = 1/2 × 1/2 = 25%</div>Keamanannya berasal dari hukum fisika, bukan dari sulitnya perhitungan.',w:['step',1,'X0 H0'],q:'Alice dan Bob menemukan QBER 24%. Apa tindakan yang tepat?',o:['Buang kunci dan ulangi','Pakai kunci itu','Kirim kunci lewat radio'],a:0,k:'Galat sebesar itu sesuai dengan penyadapan penuh.'}]},
+{n:'Orakula',s:'Algoritma orakel',mod:'Prosesor orakel',c:'Orakula menjawab setiap pertanyaan, tetapi hanya sedikit pertanyaan yang diizinkan.',ap:'bv',
+ m:[{j:'Orakel dan paralelisme',t:'Fungsi klasik f dibuat reversibel:<div class="eq">U<sub>f</sub>|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩</div>Dengan masukan superposisi, satu panggilan menghasilkan semua nilai f(x) sekaligus. Namun pengukuran hanya memberi <b>satu</b> nilai acak. Kuncinya adalah interferensi.',w:['step',2,'H0 [U_f:CX01]'],q:'Jadi apakah komputer kuantum "mencoba semua jawaban sekaligus"?',o:['Tidak cukup, perlu interferensi','Ya, lalu membaca semuanya','Ya, satu jawaban per qubit'],a:0,k:'Tanpa interferensi, hasilnya sama saja dengan menebak acak.'},
+  {j:'Phase kickback',t:'Kalau qubit target disiapkan dalam |−⟩, nilai f berpindah menjadi <b>tanda</b> pada kontrol:<div class="eq">U<sub>f</sub>|x⟩|−⟩ = (−1)<sup>f(x)</sup>|x⟩|−⟩</div>',w:['step',2,'X1 H1 H0 CX01'],q:'Qubit mana yang berubah?',o:['Kontrol: |+⟩ menjadi |−⟩','Target: |−⟩ menjadi |+⟩','Keduanya runtuh'],a:0,k:'|−⟩ adalah keadaan eigen X dengan nilai eigen −1.'},
+  {j:'Deutsch–Jozsa',t:'f dijanjikan <b>konstan</b> atau <b>seimbang</b>. Cara klasik deterministik perlu hingga 2ⁿ⁻¹ + 1 panggilan. Cara kuantum cukup <b>satu</b>: hasil 00…0 berarti konstan, selain itu seimbang.',w:['step',3,'X2 H0 H1 H2 [U_f:CX02 CX12] H0 H1'],q:'Mengapa keunggulan ini lebih bersifat teori?',o:['Cara klasik acak cukup beberapa panggilan','Orakelnya tidak bisa dibuat','Hasilnya sering salah'],a:0,k:'Dengan beberapa contoh acak, peluang salah cara klasik turun eksponensial.'},
+  {j:'Bernstein–Vazirani',t:'f(x) = s·x mod 2 menyembunyikan string s. Cara klasik memerlukan <b>n</b> panggilan, satu per bit. Rangkaian yang sama dengan Deutsch–Jozsa membaca <b>seluruh s dalam satu panggilan</b>.',w:['step',4,'X3 H0 H1 H2 H3 [U_f:CX03 CX23] H0 H1 H2'],q:'Untuk s sepanjang 20 bit, berapa panggilan kuantum?',o:['1','20','2²⁰'],a:0,k:'Fase (−1)^(s·x) diubah H menjadi |s⟩.'}]},
+{n:'Groveria',s:'Pencarian Grover',mod:'Penguat amplitudo',c:'Satu kristal asli tersembunyi di antara jutaan tiruan di permukaan Groveria.',ap:'sat',
+ m:[{j:'Masalah pencarian',t:'Mencari 1 dari N butir tanpa struktur memerlukan rata-rata N/2 pemeriksaan klasik. Grover hanya memerlukan sekitar <b>(π/4)√N</b>. Percepatannya <b>kuadratik</b>, bukan eksponensial, dan terbukti optimal.',w:['grover',4,11],q:'Untuk N = 1.000.000, kira-kira berapa iterasi Grover?',o:['785','500.000','20'],a:0,k:'(π/4) × 1.000 ≈ 785.'},
+  {j:'Menandai dan memantulkan',t:'Satu iterasi terdiri dari dua langkah:<br>1. <b>Orakel</b> membalik tanda jawaban.<br>2. <b>Difuser</b> memantulkan semua amplitudo terhadap <b>rata-ratanya</b>.<br>Jalankan langkahnya dan perhatikan garis rata-rata.',w:['grover',3,5],q:'Mengapa amplitudo jawaban membesar setelah difuser?',o:['Nilainya negatif, jauh di bawah rata-rata','Difuser mengetahui jawabannya','Peluang totalnya bertambah'],a:0,k:'Pantulan terhadap rata-rata mengangkatnya jauh ke atas.'},
+  {j:'Jangan berlebihan',t:'Secara geometri, tiap iterasi memutar keadaan sebesar 2θ, dengan sin θ = √(M/N):<div class="eq">P(sukses) = sin²((2k + 1)θ)</div>Setelah titik optimal, peluang <b>turun lagi</b>.',w:['grover',4,6],q:'Jika ada M = 4 jawaban dari N = 16, berapa iterasi optimal?',o:['1','3','4'],a:0,k:'θ = 30°, jadi satu iterasi menghasilkan sin²(90°) = 1.'},
+  {j:'Dampak nyata',t:'Grover berlaku untuk masalah apa pun yang <b>jawabannya mudah diperiksa</b>, misalnya SAT dan penjadwalan. Untuk kriptografi simetris, kunci 128 bit turun setara 64 bit, sehingga disarankan memakai <b>AES-256</b>.',w:['step',2,'H0 H1 CZ01 H0 H1 X0 X1 CZ01 X0 X1 H0 H1'],q:'Apakah Grover menyelesaikan masalah NP-lengkap dalam waktu polinomial?',o:['Tidak, √(2ⁿ) tetap eksponensial','Ya','Hanya jika n genap'],a:0,k:'2^(n/2) masih tumbuh eksponensial.'}]},
+{n:'Fouria',s:'Transformasi Fourier dan Shor',mod:'Analis periode',c:'Cincin Fouria bergetar dengan periode tersembunyi. Menemukannya berarti membuka sandi kuno.',ap:'shor',
+ m:[{j:'Transformasi Fourier kuantum',t:`<div class="eq">QFT|x⟩ = ${FR(1,'√N')} Σ e<sup>2πi xy/N</sup> |y⟩</div>Nilai x diubah menjadi <b>laju putaran fase</b>. Rangkaiannya hanya O(n²) gerbang, sedangkan FFT klasik memproses O(n2ⁿ) data. Warna batang menunjukkan fase.`,w:['step',3,'X2 H0 CP10(pi/2) CP20(pi/4) H1 CP21(pi/2) H2 SWAP02'],q:'Mengapa QFT tidak bisa menggantikan FFT untuk mengolah sinyal biasa?',o:['Amplitudonya tidak bisa dibaca semua','QFT lebih lambat','QFT hanya untuk bilangan genap'],a:0,k:'Pengukuran hanya memberi satu y. QFT berguna jika ada puncak yang dicari.'},
+  {j:'Estimasi fase',t:'Jika U|u⟩ = e<sup>2πiφ</sup>|u⟩, estimasi fase menulis φ ke register. Setiap qubit menerima kickback dari U<sup>1</sup>, U<sup>2</sup>, U<sup>4</sup>, …, lalu <b>QFT balik</b> mengubahnya menjadi bilangan biner φ.',w:['step',3,'X2 H0 H1 CP02(pi) CP12(pi/2) SWAP01 H1 CP01(-pi/2) H0'],q:'Dengan 2 qubit pembaca dan φ = 1/4, apa hasilnya?',o:['01','10','11'],a:0,k:'1/4 = 0,01 dalam biner.'},
+  {j:'Memfaktorkan lewat periode',t:'Shor mengubah pemfaktoran menjadi pencarian <b>periode r</b> dari f(x) = aˣ mod N. Jika r genap dan a<sup>r/2</sup> ≠ −1 (mod N), maka<div class="eq">fpb(a<sup>r/2</sup> ± 1, N)</div>memberi faktor N.',w:['periode',7,15],q:'Untuk a = 7 dan N = 15 periodenya 4. Apa faktornya?',o:['fpb(48, 15) = 3 dan fpb(50, 15) = 5','fpb(7, 15) = 1 saja','4 dan 11'],a:0,k:'7² = 49, jadi 49 ± 1 = 48 dan 50.'},
+  {j:'Dampak pada keamanan',t:'Shor berjalan dalam waktu <b>polinomial</b>, sehingga RSA dan kurva eliptik terancam oleh komputer kuantum besar yang toleran galat. Karena itu standar <b>kriptografi pascakuantum</b> sudah diterbitkan NIST pada 2024, antara lain ML-KEM (FIPS 203).',w:['periode',2,21],q:'Mengapa RSA-2048 belum jebol sekarang?',o:['Perlu banyak qubit logis terkoreksi galat','Shor hanya berlaku untuk 15','RSA sudah kebal'],a:0,k:'Perangkat saat ini belum punya cukup qubit logis berkualitas.'}]},
+{n:'Noisia',s:'Derau dan koreksi galat',mod:'Perisai galat',c:'Badai statis Noisia mengacaukan setiap qubit. Kapal perlu perisai sebelum melanjutkan perjalanan.',ap:'kode',
+ m:[{j:'Dari mana derau berasal',t:'Qubit nyata berinteraksi dengan lingkungan. <b>T₁</b> adalah waktu relaksasi |1⟩ ke |0⟩. <b>T₂</b> adalah waktu hilangnya fase, dengan T₂ ≤ 2T₁. Gerbang dan pembacaan juga punya galat. Rangkaian harus selesai jauh sebelum T₂.',w:['luruh'],q:'Rangkaian memakai 200 lapis gerbang 100 ns. Lamanya?',o:['20 µs','2 µs','200 µs'],a:0,k:'200 × 100 ns = 20.000 ns = 20 µs. Bandingkan dengan T₁ dan T₂ perangkatmu.'},
+  {j:'Kode pengulangan',t:'Kita tidak boleh menyalin atau mengukur qubit data. Solusinya: sebarkan ke <b>keadaan terikat</b> α|000⟩ + β|111⟩, lalu ukur <b>paritas</b>, bukan nilainya. Hasil paritas disebut <b>sindrom</b>.',w:['step',5,'RY0(pi/3) CX01 CX02 X1 CX03 CX13 CX14 CX24'],q:'Sindrom q0⊕q1 = 1 dan q1⊕q2 = 1. Qubit mana yang salah?',o:['q1','q0','q2'],a:0,k:'Hanya q1 yang ikut dalam kedua paritas.'},
+  {j:'Galat fase dan kode Shor',t:'Galat Z tidak mengubah 0 dan 1, jadi kode tadi tidak melihatnya. Dengan H, galat Z menjadi X. <b>Kode Shor 9 qubit</b> menggabungkan keduanya sehingga galat satu qubit apa pun bisa dikoreksi, karena setiap galat adalah kombinasi I, X, Y, dan Z.',w:['step',3,'RY0(pi/3) CX01 CX02 H0 H1 H2 Z1 H0 H1 H2'],q:'Mengapa cukup mengoreksi X dan Z?',o:['Y = iXZ, dan galat lain kombinasinya','Y tidak pernah terjadi','Y hanya fase global'],a:0,k:'Pengukuran sindrom memproyeksikan galat sembarang ke salah satu Pauli.'},
+  {j:'Teorema ambang',t:'Jika galat fisik di bawah suatu <b>ambang</b>, memperbesar kode membuat galat logis turun eksponensial. Di atas ambang, kode malah memperburuk. <b>Kode permukaan</b> populer karena ambangnya sekitar 1% dan hanya butuh interaksi tetangga terdekat.',w:['kode'],q:'Galat fisik di atas ambang. Apa akibat memperbesar kode?',o:['Galat logis makin besar','Galat logis makin kecil','Tidak ada perubahan'],a:0,k:'Tambahan qubit membawa lebih banyak galat daripada yang bisa dikoreksi.'}]},
+{n:'Varia',s:'Algoritma variasional',mod:'Pengoptimal hibrida',c:'Varia adalah pusat industri antarbintang. Di sini komputer kuantum bekerja untuk masalah nyata.',ap:'qaoa',ap2:'vqe',
+ m:[{j:'Loop hibrida',t:'Perangkat yang berderau hanya sanggup menjalankan rangkaian dangkal. <b>Algoritma variasional</b> membagi kerja: komputer kuantum menyiapkan |ψ(θ)⟩ dan mengukur biaya, komputer klasik memperbarui θ. Ulangi sampai konvergen.',w:['energi'],q:'Bagian mana yang dikerjakan komputer klasik?',o:['Memilih θ berikutnya','Menyiapkan |ψ(θ)⟩','Mengukur qubit'],a:0,k:'Pengoptimal klasik seperti COBYLA atau SPSA.'},
+  {j:'VQE',t:'<b>Prinsip variasional</b>: untuk keadaan apa pun,<div class="eq">⟨ψ(θ)|H|ψ(θ)⟩ ≥ E₀</div>Jadi energi terendah yang ditemukan adalah batas atas energi dasar. Hamiltonian molekul ditulis sebagai jumlah <b>string Pauli</b>, lalu tiap suku diukur terpisah.',w:['energi'],q:'VQE ideal memberi −1,137 Ha. Energi dasar sejati modelnya...',o:['≤ −1,137 Ha','≥ −1,137 Ha','Tidak dapat dibandingkan'],a:0,k:'Hasil variasional tidak pernah di bawah energi dasar.'},
+  {j:'QAOA',t:'Untuk optimasi kombinatorial, biaya ditulis sebagai Hamiltonian C. QAOA bergantian menerapkan e<sup>−iγC</sup> dan pencampur e<sup>−iβΣX</sup>. Untuk <b>Max-Cut</b>, setiap sisi graf menjadi satu gerbang RZZ.',w:['step',3,'H0 H1 H2 RZZ01(pi/4) RZZ12(pi/4) RX0(pi/2) RX1(pi/2) RX2(pi/2)'],q:'Graf punya 7 sisi. Berapa RZZ dalam satu lapis biaya?',o:['7','14','1'],a:0,k:'Satu untuk setiap sisi.'},
+  {j:'Bersikap kritis',t:'Algoritma variasional belum terbukti mengalahkan cara klasik terbaik. Tantangannya: <b>barren plateau</b> (gradien mengecil eksponensial), derau, dan jumlah pengukuran yang besar. Selalu bandingkan dengan <b>pembanding klasik</b>.',w:['tumbuh'],q:'Apa pembanding yang adil untuk hasil QAOA?',o:['Heuristik klasik terbaik','Tebakan acak saja','QAOA dengan p lebih kecil'],a:0,k:'Mengalahkan tebakan acak belum membuktikan keunggulan.'}]}];
+/* ujian: q soal, o pilihan (pertama = benar), p planet */
+const UJ=[
+[0,'Peluang mengukur 1 pada (√3|0⟩ + i|1⟩)/2 adalah',['1/4','1/2','3/4','√3/2']],[0,'Titik |+i⟩ pada bola Bloch berada di',['sumbu Y positif','sumbu X positif','kutub utara','pusat bola']],[0,'Sifat yang wajib dimiliki gerbang kuantum',['uniter','simetris','bernilai riil','diagonal']],
+[1,'HXH sama dengan',['Z','Y','H','I']],[1,'S² sama dengan',['Z','T','X','I']],[1,'Interferometer H–P(φ)–H dengan φ = π/2 memberi P(0) =',['1/2','1','0','1/4']],
+[2,'Keadaan yang terikat adalah',['(|00⟩ + |11⟩)/√2','(|00⟩ + |01⟩)/√2','|+⟩|−⟩','|10⟩']],[2,'Panjang vektor Bloch satu qubit dari pasangan Bell adalah',['0','1','1/2','√2']],[2,'Batas klasik |S| pada uji CHSH adalah',['2','2√2','4','1']],
+[3,'Teleportasi satu qubit memerlukan',['1 pasangan Bell dan 2 bit klasik','2 pasangan Bell','1 bit klasik saja','salinan qubit asli']],[3,'QBER BB84 akibat penyadapan ukur-kirim ulang penuh adalah',['25%','50%','12,5%','11%']],[3,'Superdense coding mengirim',['2 bit dengan 1 qubit dan 1 pasangan Bell','1 bit dengan 2 qubit','2 qubit dengan 1 bit','bit tak terbatas']],
+[4,'Hasil 000 pada Deutsch–Jozsa berarti f',['konstan','seimbang','acak','ganjil']],[4,'CNOT dengan kontrol |+⟩ dan target |−⟩ menghasilkan',['|−⟩|−⟩','|+⟩|−⟩','|+⟩|+⟩','pasangan Bell']],[4,'Panggilan orakel Bernstein–Vazirani untuk n bit',['1','n','2ⁿ','n/2']],
+[5,'Iterasi Grover optimal untuk N = 64 dan satu jawaban kira-kira',['6','32','64','3']],[5,'Percepatan Grover bersifat',['kuadratik','eksponensial','kubik','konstan']],[5,'Difuser Grover adalah pantulan terhadap',['keadaan superposisi seragam','keadaan jawaban','|00…0⟩ saja','sumbu Y']],
+[6,'Periode 2ˣ mod 15 adalah',['4','2','8','15']],[6,'Jumlah gerbang QFT n qubit tumbuh seperti',['n²','2ⁿ','n','n2ⁿ']],[6,'Jika periode r ganjil dalam algoritma Shor, kita',['memilih a lain','langsung menghitung fpb','membagi N dengan r','menambah 1 pada r']],
+[7,'Sindrom mengukur',['paritas antar-qubit','nilai qubit data','energi qubit','fase global']],[7,'Batas teoretis hubungan T₁ dan T₂',['T₂ ≤ 2T₁','T₂ ≥ 2T₁','T₁ = T₂','T₁ ≤ T₂/2']],[7,'Kode pengulangan 3 qubit dengan p = 0,1 memiliki galat logis',['0,028','0,1','0,3','0,001']],
+[8,'Energi hasil VQE ideal dibanding energi dasar',['lebih besar atau sama','selalu lebih kecil','selalu sama','tidak terkait']],[8,'Lapis pencampur QAOA memakai gerbang',['RX','RZZ','CNOT','T']],[8,'Barren plateau berarti',['gradien mengecil eksponensial','energi naik terus','qubit kehabisan daya','graf tidak punya sisi']]];
+/* suar sejarah di antariksa: tahun dan peristiwa */
+const SUAR=[[1935,'Einstein, Podolsky, dan Rosen mempertanyakan kelengkapan mekanika kuantum. Schrödinger memperkenalkan istilah keterikatan.'],[1964,'John Bell menunjukkan bahwa teori variabel tersembunyi lokal dapat diuji lewat percobaan.'],[1981,'Richard Feynman mengusulkan simulasi alam dengan mesin yang juga kuantum. Makalahnya terbit tahun 1982.'],[1982,'Wootters, Zurek, dan Dieks membuktikan bahwa keadaan kuantum yang tidak diketahui tidak bisa disalin.'],[1984,'Charles Bennett dan Gilles Brassard menerbitkan protokol kunci kuantum BB84.'],[1985,'David Deutsch merumuskan komputer kuantum universal.'],[1993,'Bennett dan lima rekannya mengusulkan teleportasi kuantum.'],[1994,'Peter Shor menemukan algoritma kuantum untuk memfaktorkan bilangan dalam waktu polinomial.'],[1996,'Lov Grover menerbitkan algoritma pencarian dengan percepatan kuadratik.'],[2014,'Peruzzo dan rekan memperkenalkan VQE. Di tahun yang sama Farhi, Goldstone, dan Gutmann mengusulkan QAOA.'],[2016,'IBM membuka komputer kuantum lima qubit untuk umum lewat internet.'],[2022,'Nobel Fisika diberikan kepada Alain Aspect, John Clauser, dan Anton Zeilinger atas percobaan foton terikat.']];
+/* ---------- Aplikasi di tiap planet ----------
+   j judul, t pengantar, tg tugas, html kerangka, mulai(el, ok) pasang logika; ok(i) menandai tugas i selesai; py() skrip Python */
+const sl=(id,l,a,b,s,v)=>`<label class="sl"><span>${l}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}"><output id="${id}o"></output></label>`;
+const plot=(w,h,o)=>{const{x0=0,x1=1,y0=0,y1=1,xl='',yl='',g='',xt=[],yt=[]}=o,L=46,B=34,X=v=>L+(v-x0)/(x1-x0)*(w-L-12),Y=v=>h-B-(v-y0)/(y1-y0)*(h-B-12);return{X,Y,svg:s=>`<svg class="pl" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M${L} 8V${h-B}H${w-8}" fill="none" stroke="#8a918c" stroke-width="1.5"/>${xt.map(v=>`<text x="${X(v)}" y="${h-B+16}" text-anchor="middle">${String(+v.toFixed(2)).replace('.',',').replace('-','−')}</text>`).join('')}${yt.map(v=>`<path d="M${L} ${Y(v)}H${w-8}" stroke="#dfe2dd"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${String(+v.toFixed(3)).replace('.',',').replace('-','−')}</text>`).join('')}<text x="${(w+L)/2}" y="${h-3}" text-anchor="middle">${xl}</text><text x="12" y="${h/2-10}" text-anchor="middle" transform="rotate(-90 12 ${h/2-10})">${yl}</text>${s}${g}</svg>`}};
+const garis=(f,a,b,P,n=90)=>'M'+[...Array(n+1)].map((_,i)=>{const x=a+(b-a)*i/n;return P.X(x).toFixed(1)+' '+P.Y(f(x)).toFixed(1)}).join('L');
+const gcdi=(a,b)=>b?gcdi(b,a%b):a,powm=(a,e,n)=>{let r=1;a%=n;while(e){if(e&1)r=r*a%n;a=a*a%n;e>>=1}return r},periodeN=(a,N)=>{let x=a%N,r=1;while(x!==1&&r<N){x=x*a%N;r++}return x===1?r:0};
+const pecahan=(c,Q,N)=>{const o=[];let a=c,b=Q,h0=0,h1=1,k0=1,k1=0;while(b){const q=Math.floor(a/b);[a,b]=[b,a-q*b];[h0,h1]=[h1,q*h1+h0];[k0,k1]=[k1,q*k1+k0];if(k1>=N)break;o.push([h1,k1])}return o};
+const logis=(p,d)=>{let s=0;const C=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r};for(let k=(d+1)/2;k<=d;k++)s+=C(d,k)*p**k*(1-p)**(d-k);return s};
+// H2 STO-3G dari PySCF: [R, II, ZI, IZ, ZZ, XX, energi FCI, energi Hartree-Fock], q0 di kiri
+const H2=[[0.3,1.010182,-0.808649,0.808649,-0.013288,0.160819,-0.601804,-0.593828],[0.4,0.460363,-0.688819,0.688819,-0.012914,0.164515,-0.91415,-0.904361],[0.5,0.110647,-0.58308,0.58308,-0.012516,0.16887,-1.05516,-1.042996],[0.6,-0.125165,-0.494014,0.494014,-0.012064,0.173731,-1.116286,-1.101128],[0.65,-0.213932,-0.455433,0.455433,-0.011802,0.176318,-1.129905,-1.112997],[0.7,-0.287945,-0.420456,0.420456,-0.011507,0.179001,-1.136189,-1.117349],[0.735,-0.332404,-0.397937,0.397937,-0.01128,0.180931,-1.137306,-1.116999],[0.75,-0.349833,-0.388748,0.388748,-0.011177,0.181772,-1.137117,-1.116151],[0.8,-0.401741,-0.359959,0.359959,-0.01081,0.184627,-1.134148,-1.11085],[0.9,-0.482309,-0.309787,0.309787,-0.009969,0.190572,-1.12056,-1.091914],[1.0,-0.540066,-0.267529,0.267529,-0.009015,0.196791,-1.10115,-1.066109],[1.1,-0.581742,-0.231396,0.231396,-0.007995,0.203222,-1.079193,-1.036539],[1.2,-0.61169,-0.20019,0.20019,-0.006962,0.209791,-1.056741,-1.005107],[1.4,-0.647375,-0.149568,0.149568,-0.005031,0.223022,-1.015468,-0.941481],[1.6,-0.662563,-0.111309,0.111309,-0.003448,0.235901,-0.983473,-0.881732],[1.8,-0.666293,-0.08241,0.08241,-0.002265,0.248017,-0.961817,-0.828848],[2.0,-0.663968,-0.060628,0.060628,-0.001431,0.259138,-0.948641,-0.783793],[2.3,-0.655611,-0.037704,0.037704,-0.000666,0.273782,-0.938922,-0.730353],[2.6,-0.645777,-0.022915,0.022915,-0.000279,0.28605,-0.935196,-0.691328],[3.0,-0.633651,-0.011235,0.011235,-7.4e-05,0.299212,-0.933632,-0.656048]];
+const eH2=(r,t)=>{const c=Math.cos(t/2),s=Math.sin(t/2),[,g0,z0,z1,zz,K]=r,gg=g0+z0-z1-zz,uu=g0-z0+z1-zz;return c*c*gg+s*s*uu+2*c*s*K},optH2=r=>{const[,g0,z0,z1,zz,K]=r,gg=g0+z0-z1-zz,uu=g0-z0+z1-zz;return Math.atan2(2*K,gg-uu)-PI},tH2=r=>{let t=optH2(r);while(t>PI/2)t-=PI;while(t<-PI/2)t+=PI;let b=t;for(const q of[t,t+PI,t-PI])if(eH2(r,q)<eH2(r,b))b=q;return b};
+const potong=(n,E)=>[...Array(1<<n)].map((_,i)=>E.reduce((s,[a,b])=>s+((i>>(n-1-a)&1)!==(i>>(n-1-b)&1)),0));
+function qaoa(n,C,g,b){const s=nol(n),N=1<<n,a=1/Math.sqrt(N);for(let i=0;i<N;i++){s.re[i]=a*Math.cos(g*C[i]);s.im[i]=-a*Math.sin(g*C[i])}for(let q=0;q<n;q++)app1(s,C1.RX(2*b),q);return peluang(s)}
+const harap=(p,C)=>p.reduce((s,x,i)=>s+x*C[i],0);
+const KRU=['Ayu','Bima','Citra','Dimas'],SYR=[['Ayu atau Bima bertugas',(a,b)=>a||b],['Bima dan Citra tidak bersamaan',(a,b,c)=>!(b&&c)],['Tepat satu dari Citra dan Dimas',(a,b,c,d)=>c!==d],['Jika Ayu, maka Dimas',(a,b,c,d)=>!a||d],['Tepat dua orang bertugas',(a,b,c,d)=>a+b+c+d===2]];
+const solusi=on=>[...Array(16).keys()].filter(i=>{const v=[i>>3&1,i>>2&1,i>>1&1,i&1];return on.every(k=>SYR[k][1](...v))});
+const acak=n=>Math.floor(Math.random()*n),pct=x=>(x*100).toFixed(1).replace('.',',')+'%',km=(x,d=3)=>x.toFixed(d).replace('.',',').replace('-','−');
+const batang=(d,lab,o={})=>{const m=o.max||Math.max(...d,1e-9),w=Math.max(d.length>32?3:d.length>16?16:26,Math.min(64,420/d.length)),H=o.h||120;return`<svg class="pl" style="max-width:${Math.min(520,Math.max(220,(d.length*w+8)*1.15))}px" viewBox="0 0 ${d.length*w+8} ${H+26}" aria-hidden="true">${d.map((v,i)=>`<rect x="${4+i*w+w*.12}" y="${6+(H-6)*(1-v/m)}" width="${w*.76}" height="${(H-6)*v/m}" fill="${o.hi?.includes(i)?'#e03a1e':'#1f55d6'}"/>${d.length<=16?`<text x="${4+i*w+w/2}" y="${H+18}" text-anchor="middle"${w*.9<String(lab(i)).length*8?' style="font-size:10px"':''}>${lab(i)}</text>${o.val?`<text x="${4+i*w+w/2}" y="${Math.max(16,2+(H-6)*(1-v/m))}" text-anchor="middle">${o.val(v)}</text>`:''}`:''}`).join('')}<path d="M2 ${H}H${d.length*w+6}" stroke="#14181f" stroke-width="1.5"/></svg>`};
+const APP={
+qrng:{j:'Generator bilangan acak',t:'Keacakan komputer biasa berasal dari rumus. Keacakan kuantum berasal dari pengukuran. Namun perangkat nyata sedikit <b>bias</b>, jadi kita perlu <b>ekstraktor von Neumann</b>: ambil bit berpasangan, 01 menjadi 0, 10 menjadi 1, sisanya dibuang.',tg:['Ambil 4.000 bit dari perangkat dengan bias sedikitnya 60%','Nyalakan ekstraktor sampai proporsi 1 berada di 47–53%','Buat kata sandi 16 karakter dari bit yang sudah bersih'],
+ html:sl('bi','Bias P(1)',.5,.8,.01,.65)+`<label class="ck"><input type="checkbox" id="vn"> Ekstraktor von Neumann</label><div class="bt"><button id="go1" class="b1">Ambil 4.000 bit</button><button id="sd">Buat kata sandi</button></div><div id="h"></div><p id="o" class="mono"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s);let bits=[],raw=[];const u=()=>{q('#bio').textContent=pct(+q('#bi').value)};q('#bi').oninput=()=>{raw=[];u()};const show=()=>{if(!raw.length)return;bits=raw;if(q('#vn').checked){bits=[];for(let i=0;i+1<raw.length;i+=2)if(raw[i]!==raw[i+1])bits.push(raw[i])}const p1=bits.reduce((a,b)=>a+b,0)/bits.length;q('#h').innerHTML=batang([1-p1,p1],i=>i,{max:1,val:pct});q('#o').textContent=`${bits.length} bit: ${bits.slice(0,48).join('')}…`;if(q('#vn').checked&&Math.abs(p1-.5)<=.03)ok(1);else if(!q('#vn').checked&&+q('#bi').value>=.6)ok(0)};
+  q('#go1').onclick=()=>{const p=+q('#bi').value,s=jalan(1,[{g:'RY',q:[0],a:2*Math.asin(Math.sqrt(p))}]),pr=peluang(s)[1];raw=[...Array(4000)].map(()=>Math.random()<pr?1:0);show()};q('#vn').onchange=show;
+  q('#sd').onclick=()=>{if(!q('#vn').checked||bits.length<400){q('#o').textContent='Ambil bit dan nyalakan ekstraktor dulu.';return}const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!?';let i=0,s='';while(s.length<16&&i+6<=bits.length){const v=parseInt(bits.slice(i,i+6).join(''),2);i+=6;if(v<A.length)s+=A[v]}q('#o').textContent='Kata sandi: '+s;ok(2)};u()},
+ py:()=>`import math
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+p1 = 0.65  # bias perangkat: peluang mengukur 1
+qc = QuantumCircuit(1)
+qc.ry(2 * math.asin(math.sqrt(p1)), 0)
+qc.measure_all()
+data = StatevectorSampler().run([qc], shots=4000).result()[0].data.meas
+mentah = [int(b) for b in data.get_bitstrings()]
+
+# ekstraktor von Neumann: 01 -> 0, 10 -> 1, 00 dan 11 dibuang
+bersih = [a for a, b in zip(mentah[::2], mentah[1::2]) if a != b]
+print("mentah :", sum(mentah) / len(mentah))
+print("bersih :", sum(bersih) / len(bersih), "dari", len(bersih), "bit")
+print("kunci 128 bit:", hex(int("".join(map(str, bersih[:128])), 2)))
+`},
+ramsey:{j:'Sensor medan magnet',t:'Jam atom dan magnetometer berlian memakai interferometer Ramsey. Medan planet memberi qubit fase φ yang tidak diketahui. Tambahkan fase acuan θ, ukur P(0), lalu cocokkan kurva <b>P(0) = cos²((φ + θ)/2)</b>.',tg:['Ukur di sedikitnya 6 nilai θ yang berbeda','Tebak φ dengan galat kurang dari 0,12 rad'],
+ html:sl('th','Fase acuan θ',0,6.28,.01,0)+sl('ns','Shots',50,2000,50,300)+`<div class="bt"><button id="uk" class="b1">Ukur</button><button id="sp">Pindai 8 titik</button></div><div id="h"></div>`+sl('es','Dugaan φ',0,6.28,.01,0)+`<div class="bt"><button id="ku" class="b1">Kunci dugaan</button></div><p id="o"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s),phi=.5+Math.random()*2.2;let D=[];const P0=t=>peluang(jalan(1,[{g:'H',q:[0]},{g:'P',q:[0],a:phi+t},{g:'H',q:[0]}]))[0];
+  const gb=()=>{const es=+q('#es').value,P=plot(460,210,{x1:6.3,xl:'θ (rad)',yl:'P(0)',xt:[0,1.57,3.14,4.71,6.28],yt:[0,.5,1]});q('#h').innerHTML=P.svg(`<path d="${garis(t=>Math.cos((es+t)/2)**2,0,6.28,P)}" fill="none" stroke="#e03a1e" stroke-width="2"/>`+D.map(([t,p])=>`<circle cx="${P.X(t)}" cy="${P.Y(p)}" r="5" fill="#1f55d6"/>`).join(''));for(const i of['th','es'])q(`#${i}o`).textContent=km(+q('#'+i).value,2);q('#nso').textContent=q('#ns').value};
+  const uk=t=>{D.push([t,cacah([P0(t),1-P0(t)],+q('#ns').value)[0]/+q('#ns').value]);if(new Set(D.map(d=>d[0].toFixed(1))).size>5)ok(0)};
+  q('#uk').onclick=()=>{uk(+q('#th').value);gb()};q('#sp').onclick=()=>{for(let i=0;i<8;i++)uk(i*.85);gb()};['th','es','ns'].forEach(i=>q('#'+i).oninput=gb);
+  q('#ku').onclick=()=>{const d=Math.abs(+q('#es').value-phi);if(d<.12){q('#o').innerHTML=`Tepat. φ sebenarnya ${km(phi,2)} rad. Dengan waktu bebas 1 µs dan γ/2π = 28 GHz/T (spin elektron), medannya ${km(phi/(2*PI*28e9*1e-6)*1e6,2)} µT.`;ok(1)}else q('#o').textContent='Belum cocok. Geser dugaan sampai kurva merah melewati titik biru.'};gb()},
+ py:()=>`import numpy as np
+from scipy.optimize import curve_fit
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+phi_rahasia = 1.234          # fase dari medan, tidak diketahui
+theta = np.linspace(0, 2 * np.pi, 12)
+rangkaian = []
+for t in theta:
+    qc = QuantumCircuit(1)
+    qc.h(0)
+    qc.p(phi_rahasia + t, 0)  # evolusi bebas + fase acuan
+    qc.h(0)
+    qc.measure_all()
+    rangkaian.append(qc)
+
+hasil = StatevectorSampler().run(rangkaian, shots=500).result()
+p0 = [r.data.meas.get_counts().get("0", 0) / 500 for r in hasil]
+(phi,), kov = curve_fit(lambda t, f: np.cos((f + t) / 2) ** 2, theta, p0, p0=[1.0])
+print(f"phi = {phi:.3f} +/- {np.sqrt(kov[0][0]):.3f} rad")
+`},
+chsh:{j:'Uji Bell CHSH',t:'Dua stasiun mengukur pasangan qubit dengan dua pilihan sudut. Teori lokal klasik membatasi<br><b>S = E(a,b) − E(a,b′) + E(a′,b) + E(a′,b′)</b> pada |S| ≤ 2. Kuantum bisa mencapai 2√2 ≈ 2,83.',tg:['Langgar batas klasik: |S| > 2','Dekati batas Tsirelson: |S| ≥ 2,7','Pakai sudut itu pada qubit terpisah dan lihat |S| ≤ 2'],
+ html:`<div class="sg"><button data-k="1" class="on">Pasangan Bell</button><button data-k="0">Terpisah |00⟩</button></div>`+sl('a','a (°)',0,180,5,0)+sl('a2','a′ (°)',0,180,5,20)+sl('b','b (°)',0,180,5,40)+sl('b2','b′ (°)',0,180,5,60)+`<div class="bt"><button id="uk" class="b1">Ukur 4 × 2.000 shots</button></div><div id="h"></div><p id="o"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s);let K=1,max=0;const I=['a','a2','b','b2'],u=()=>I.forEach(i=>q(`#${i}o`).textContent=q('#'+i).value+'°');I.forEach(i=>q('#'+i).oninput=u);e.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{K=+b.dataset.k;e.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b))});
+  const E=(x,y)=>{const r=v=>-v*PI/180,s=jalan(2,[...(K?urai('H0 CX01'):[]),{g:'RY',q:[0],a:r(x)},{g:'RY',q:[1],a:r(y)}]),c=cacah(peluang(s),2000);return(c[0]+c[3]-c[1]-c[2])/2000};
+  q('#uk').onclick=()=>{const[a,A,b,B]=I.map(i=>+q('#'+i).value),v=[E(a,b),E(a,B),E(A,b),E(A,B)],S=v[0]-v[1]+v[2]+v[3],P=plot(460,96,{x0:-3,x1:3,xt:[-2.83,-2,0,2,2.83],y1:1});q('#h').innerHTML=P.svg(`<rect x="${P.X(-2)}" y="14" width="${P.X(2)-P.X(-2)}" height="48" fill="#dfe6f7"/><text x="${P.X(0)}" y="28" text-anchor="middle">wilayah klasik</text><path d="M${P.X(S)} 10V62" stroke="#e03a1e" stroke-width="6"/>`);
+   q('#o').innerHTML=`E = ${v.map(x=>km(x,2)).join(' ; ')}<br><b>S = ${km(S,2)}</b>`+(Math.abs(S)>2.05?' Melanggar batas klasik.':'');const z=Math.abs(S);if(K){max=Math.max(max,z);if(z>2.05)ok(0);if(z>=2.7)ok(1)}else if(max>2.05&&z<=2.1)ok(2)};u()},
+ py:()=>`import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+a, a2, b, b2 = np.radians([0, 90, 45, 135])
+
+def rangkaian(x, y):
+    qc = QuantumCircuit(2)
+    qc.h(0); qc.cx(0, 1)          # pasangan Bell
+    qc.ry(-x, 0); qc.ry(-y, 1)    # putar basis ukur
+    qc.measure_all()
+    return qc
+
+def korelasi(c):
+    n = sum(c.values())
+    return sum(v if k in ("00", "11") else -v for k, v in c.items()) / n
+
+hasil = StatevectorSampler().run(
+    [rangkaian(a, b), rangkaian(a, b2), rangkaian(a2, b), rangkaian(a2, b2)], shots=4000).result()
+E = [korelasi(r.data.meas.get_counts()) for r in hasil]
+S = E[0] - E[1] + E[2] + E[3]
+print("E =", np.round(E, 3), " S =", round(S, 3), " batas klasik = 2")
+`},
+bb84:{j:'Pengiriman kunci BB84',t:'Kirim foton dari Arunika ke Pangkalan, saring basisnya, periksa galat, lalu pakai kuncinya untuk <b>one-time pad</b>: pesan XOR kunci.',tg:['Kirim sedikitnya 100 foton tanpa penyadap','Ulangi dengan Eve dan temukan QBER di atas 11%','Enkripsi pesan dengan kunci yang aman'],
+ html:sl('n','Foton',40,400,20,200)+`<label class="ck"><input type="checkbox" id="ev"> Eve menyadap semua foton</label><div class="bt"><button id="kr" class="b1">Kirim foton</button></div><div id="h" class="sc"></div><p id="o"></p><div class="rw"><input id="ps" maxlength="10" value="TIBA 0715" aria-label="Pesan"><button id="en">Enkripsi</button></div><p id="c" class="mono"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s);let key=[],aman=false;const u=()=>q('#no').textContent=q('#n').value;q('#n').oninput=u;
+  const ukur=(b,bs,m)=>bs===m?b:peluang(jalan(1,[...(b?[{g:'X',q:[0]}]:[]),{g:'H',q:[0]}]))[1]>Math.random()?1:0;
+  q('#kr').onclick=()=>{const n=+q('#n').value,ev=q('#ev').checked,R=[...Array(n)].map(()=>{const b=acak(2),ba=acak(2);let v=b,ve=ba,x='';if(ev){const m=acak(2);v=ukur(b,ba,m);ve=m;x='ZX'[m]}const bb=acak(2);return{b,ba,x,bb,v:ukur(v,ve,bb)}}),K=R.filter(r=>r.ba===r.bb),uji=K.filter((_,i)=>i%2===0),sal=uji.filter(r=>r.b!==r.v).length,qb=sal/uji.length;key=K.filter((_,i)=>i%2).map(r=>r.v);aman=qb<.11;
+   const baris=(l,f)=>`<tr><th>${l}</th>${R.slice(0,18).map(r=>`<td class="${r.ba===r.bb?(r.b===r.v?'s':'x'):''}">${f(r)}</td>`).join('')}</tr>`;q('#h').innerHTML=`<table class="bb">${baris('Bit Alice',r=>r.b)}${baris('Basis Alice',r=>'ZX'[r.ba])}${ev?baris('Basis Eve',r=>r.x):''}${baris('Basis Bob',r=>'ZX'[r.bb])}${baris('Hasil Bob',r=>r.v)}</table>`;
+   q('#o').innerHTML=`${K.length} dari ${n} foton berbasis sama. ${uji.length} dipakai menguji: <b>QBER ${pct(qb)}</b>. ${aman?`Kunci aman: ${key.length} bit.`:'Ada penyadap. Kunci dibuang.'}`;if(n>=100&&!ev&&qb===0)ok(0);if(ev&&qb>.11)ok(1)};
+  q('#en').onclick=()=>{const m=[...q('#ps').value].map(c=>c.charCodeAt(0)&127);if(!aman||key.length<m.length*7){q('#c').textContent=aman?`Perlu ${m.length*7} bit kunci, tersedia ${key.length}. Tambah foton.`:'Belum ada kunci aman.';return}const k=m.map((_,i)=>parseInt(key.slice(i*7,i*7+7).join(''),2)),c=m.map((x,i)=>x^k[i]);q('#c').textContent=`Sandi: ${c.map(x=>x.toString(16).padStart(2,'0')).join(' ')}  →  Bob: ${String.fromCharCode(...c.map((x,i)=>x^k[i]))}`;ok(2)};u()},
+ py:()=>`import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+rng = np.random.default_rng()
+sampler = StatevectorSampler()
+
+def kirim(bit, basis_kirim, basis_ukur):
+    """Siapkan, ukur, dan kembalikan hasil untuk banyak foton sekaligus."""
+    daftar = []
+    for b, k, u in zip(bit, basis_kirim, basis_ukur):
+        qc = QuantumCircuit(1)
+        if b: qc.x(0)
+        if k: qc.h(0)          # basis X
+        if u: qc.h(0)          # ukur di basis X
+        qc.measure_all()
+        daftar.append(qc)
+    hasil = sampler.run(daftar, shots=1).result()
+    return np.array([int(r.data.meas.get_bitstrings()[0]) for r in hasil])
+
+def bb84(n, eve):
+    bit, A, B = rng.integers(0, 2, (3, n))
+    if eve:
+        E = rng.integers(0, 2, n)
+        bob = kirim(kirim(bit, A, E), E, B)
+    else:
+        bob = kirim(bit, A, B)
+    sama = A == B
+    return np.mean(bit[sama] != bob[sama]), bob[sama]
+
+for eve in (False, True):
+    qber, kunci = bb84(400, eve)
+    print("Eve" if eve else "aman", f"QBER = {qber:.1%}", "kunci:", "".join(map(str, kunci[:24])))
+`},
+bv:{j:'Membaca kode rahasia',t:'Kotak hitam menghitung f(x) = s·x mod 2 dengan s rahasia 6 bit. Bandingkan berapa kali kamu harus bertanya secara klasik dan secara kuantum.',tg:['Temukan s dengan pertanyaan klasik','Temukan s baru dengan satu panggilan kuantum'],
+ html:`<div class="bx" id="x"></div><div class="bt"><button id="ty" class="b1">Tanya f(x)</button><button id="qu">Jalankan rangkaian kuantum</button></div><div id="h" class="sc"></div><p>Dugaan s:</p><div class="bx" id="g"></div><div class="bt"><button id="ck">Periksa dugaan</button></div><p id="o"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s);let s,log,qk;const X=[0,0,0,0,0,0],g=[0,0,0,0,0,0];const baru=()=>{do s=[...Array(6)].map(()=>acak(2));while(s.reduce((a,b)=>a+b)<2);log=[];qk=0;q('#h').innerHTML=''};const gb=()=>{q('#x').innerHTML='x = '+X.map((v,i)=>`<button data-x="${i}">${v}</button>`).join('');q('#g').innerHTML=g.map((v,i)=>`<button data-g="${i}">${v}</button>`).join('')};
+  e.onclick=v=>{const b=v.target.closest('[data-x],[data-g]');if(!b)return;if(b.dataset.x)X[b.dataset.x]^=1;else g[b.dataset.g]^=1;gb()};
+  q('#ty').onclick=()=>{log.push([X.join(''),X.reduce((a,x,i)=>a^(x&s[i]),0)]);q('#h').innerHTML=`<p class="mono">${log.map(l=>`f(${l[0]}) = ${l[1]}`).join('<br>')}</p><p>${log.length} panggilan klasik</p>`};
+  q('#qu').onclick=()=>{qk++;const ops=[{g:'X',q:[6]},...[0,1,2,3,4,5,6].map(i=>({g:'H',q:[i]})),...s.flatMap((b,i)=>b?[{g:'CX',q:[i,6]}]:[]),...[0,1,2,3,4,5].map(i=>({g:'H',q:[i]}))],c=cacah(peluang(jalan(7,ops)),100),m=c.map((v,i)=>[v,i>>1]).filter(v=>v[0]),u=new Set(m.map(v=>v[1]));q('#h').innerHTML=`<p class="mono">100 shots → ${[...u].map(v=>ket(v,6)).join(', ')} (100%)</p><p>1 panggilan orakel tiap shot, dan satu shot sudah cukup.</p>`};
+  q('#ck').onclick=()=>{if(g.join()!==s.join()){q('#o').textContent='Belum tepat. Coba x dengan satu bit bernilai 1.';return}if(qk){q('#o').textContent='Tepat, dengan satu panggilan kuantum.';ok(1)}else{q('#o').textContent=`Tepat, dengan ${log.length} panggilan klasik. Kode baru sudah dibuat: coba cara kuantum.`;ok(0);baru()}};baru();gb()},
+ py:()=>`from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+s = "101101"                 # string rahasia di dalam kotak hitam
+n = len(s)
+qc = QuantumCircuit(n + 1, n)
+qc.x(n)
+qc.h(range(n + 1))           # masukan superposisi, target |->
+for i, b in enumerate(s):    # orakel f(x) = s.x mod 2
+    if b == "1":
+        qc.cx(i, n)
+qc.h(range(n))
+qc.measure(range(n), range(n))
+
+c = StatevectorSampler().run([qc], shots=1).result()[0].data.c.get_counts()
+print("terbaca:", list(c)[0][::-1], " rahasia:", s)
+`},
+sat:{j:'Penjadwalan kru dengan Grover',t:'Empat kru, 16 kemungkinan jadwal. Pilih syaratnya, orakel menandai jadwal yang sah, lalu tentukan jumlah iterasi yang tepat.',tg:['Aktifkan syarat sehingga tersisa 1–3 jadwal sah','Capai peluang sukses sedikitnya 90%, lalu ukur jadwal sah','Tambah iterasi sampai peluangnya turun di bawah 30%'],
+ html:`<div id="sy"></div>`+sl('k','Iterasi',0,8,1,0)+`<div id="h"></div><div class="bt"><button id="uk" class="b1">Ukur sekali</button></div><p id="o"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s),on=new Set([0,1,2]);let A,M,top=false;const nama=i=>[0,1,2,3].filter(k=>i>>(3-k)&1).map(k=>KRU[k]).join(' dan ')||'tidak ada';
+  const gb=()=>{q('#sy').innerHTML=SYR.map((s,i)=>`<label class="ck"><input type="checkbox" data-s="${i}" ${on.has(i)?'checked':''}> ${s[0]}</label>`).join('');M=solusi([...on]);const k=+q('#k').value;q('#ko').textContent=k;A=Array(16).fill(.25);for(let j=0;j<k;j++){M.forEach(i=>A[i]*=-1);const r=A.reduce((a,b)=>a+b)/16;A=A.map(a=>2*r-a)}const P=A.map(a=>a*a),ps=M.reduce((s,i)=>s+P[i],0);q('#h').innerHTML=batang(P,i=>ket(i,4),{max:1,hi:M,h:110})+`<p>${M.length} jadwal sah. Peluang sukses <b>${pct(ps)}</b>.</p>`;if(M.length>0&&M.length<4)ok(0);if(ps>=.9&&M.length<4&&M.length)top=true;if(top&&k>1&&ps<.3&&M.length)ok(2)};
+  q('#sy').onchange=v=>{const i=+v.target.dataset.s;on.has(i)?on.delete(i):on.add(i);gb()};q('#k').oninput=gb;
+  q('#uk').onclick=()=>{const P=A.map(a=>a*a),i=cacah(P,1).indexOf(1),v=M.includes(i);q('#o').innerHTML=`Terukur <b>${ket(i,4)}</b>: ${nama(i)}. ${v?'Jadwal sah.':'Tidak memenuhi syarat.'}`;if(v&&M.length<4&&M.reduce((s,j)=>s+P[j],0)>=.9)ok(1)};gb()},
+ py:()=>`from math import asin, floor, pi, sqrt
+from qiskit import QuantumCircuit
+from qiskit.circuit.library import DiagonalGate
+from qiskit.primitives import StatevectorSampler
+
+kru = ["Ayu", "Bima", "Citra", "Dimas"]
+
+def sah(a, b, c, d):
+    return ((a or b) and not (b and c) and (c != d)
+            and (not a or d) and a + b + c + d == 2)
+
+n = 4
+bit = lambda i: [(i >> k) & 1 for k in range(n)]   # bit ke-k adalah qubit k
+tanda = [-1 if sah(*bit(i)) else 1 for i in range(2**n)]
+M = tanda.count(-1)
+k = floor(pi / (4 * asin(sqrt(M / 2**n))))          # iterasi optimal
+
+qc = QuantumCircuit(n)
+qc.h(range(n))
+for _ in range(k):
+    qc.append(DiagonalGate(tanda), range(n))        # orakel
+    qc.h(range(n))                                  # difuser
+    qc.append(DiagonalGate([1] + [-1] * (2**n - 1)), range(n))
+    qc.h(range(n))
+qc.measure_all()
+c = StatevectorSampler().run([qc], shots=1000).result()[0].data.meas.get_counts()
+for hasil, v in sorted(c.items(), key=lambda x: -x[1])[:M]:
+    print([kru[j] for j, b in enumerate(hasil[::-1]) if b == "1"], v / 1000)
+`},
+shor:{j:'Mesin pemfaktor Shor',t:'Pilih N dan a. Mesin menyimulasikan register pembaca, mengukurnya, lalu memakai pecahan berlanjut untuk menebak periode r.',tg:['Faktorkan 15','Faktorkan 21, 33, atau 35','Temukan a yang gagal karena r ganjil atau a^(r/2) ≡ −1'],
+ html:`<div class="sg" id="N"></div><div class="bx" id="A"></div><div class="bt"><button id="go1" class="b1">Jalankan</button></div><div id="h"></div><p id="o" class="mono"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s);let N=15,a=7;const gb=()=>{q('#N').innerHTML=[15,21,33,35].map(n=>`<button data-n="${n}" class="${n===N?'on':''}">N = ${n}</button>`).join('');q('#A').innerHTML='a = '+[...Array(N-2)].map((_,i)=>i+2).filter(x=>gcdi(x,N)===1).slice(0,14).concat(N-1).filter((x,i,z)=>z.indexOf(x)===i).map(x=>`<button data-a="${x}" class="${x===a?'on':''}">${x}</button>`).join('')};
+  e.onclick=v=>{const b=v.target.closest('[data-n],[data-a]');if(!b)return;if(b.dataset.n){N=+b.dataset.n;a=N===15?7:2}else a=+b.dataset.a;gb();q('#h').innerHTML=q('#o').innerHTML=''};
+  q('#go1').onclick=()=>{const t=Math.ceil(Math.log2(N*N)),Q=1<<t,r=periodeN(a,N),M=Math.floor(Q/r),P=[...Array(Q)].map((_,c)=>{const x=PI*c*r/Q,s=Math.sin(x);return Math.abs(s)<1e-9?M/Q:(Math.sin(M*x)/s)**2/(M*Q)}),T=P.reduce((x,y)=>x+y),pn=P.map(x=>x/T);let c,f,L=[],n=0;do{c=cacah(pn,1).indexOf(1);f=pecahan(c,Q,N);const k=f.map(x=>x[1]).find(x=>x>0&&powm(a,x,N)===1);L.push(`terbaca c = ${c}, c/2^${t} ≈ ${(c/Q).toFixed(4)}, calon r: ${f.map(x=>x[1]).join(', ')||'–'}${k?'':' (gagal, ulangi)'}`);if(k)f=k}while(typeof f!=='number'&&n++<9);
+   const bn=[...Array(64)].map((_,i)=>{let s=0;for(let j=i*Q/64;j<(i+1)*Q/64;j++)s+=pn[j|0];return s});q('#h').innerHTML=batang(bn,()=>'',{h:90})+`<p>Distribusi c: ada ${r} puncak, berjarak ${km(Q/r,1)}.</p>`;
+   if(typeof f!=='number'){q('#o').innerHTML=L.join('<br>')+'<br>Belum beruntung. Jalankan lagi.';return}const h=f%2?0:powm(a,f/2,N);let z;if(f%2){z='r ganjil. Pilih a lain.';ok(2)}else if(h===N-1){z=`${a}^${f/2} ≡ −1 (mod ${N}). Pilih a lain.`;ok(2)}else{const p=gcdi(h-1,N),s=gcdi(h+1,N);z=`fpb(${h-1}, ${N}) = ${p}, fpb(${h+1}, ${N}) = ${s} → ${N} = ${p>1&&p<N?p:s} × ${N/(p>1&&p<N?p:s)}`;ok(N===15?0:1)}q('#o').innerHTML=[...L,`r = ${f}`,z].join('<br>')};gb()},
+ py:()=>`# Shor untuk N = 15, a = 2. Perkalian 2 modulo 15 = menggeser 4 bit secara memutar.
+from fractions import Fraction
+from math import gcd, pi
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+N, a, t = 15, 2, 4                  # t qubit pembaca, 4 qubit kerja
+qc = QuantumCircuit(t + 4, t)
+qc.h(range(t))
+qc.x(t)                             # register kerja = 1
+for k in range(t):                  # a^(2^k) terkontrol
+    for _ in range(2**k % 4):       # periode 4, jadi pangkat >= 4 adalah identitas
+        for i in (3, 2, 1):
+            qc.cswap(k, t + i, t + i - 1)
+for i in range(t // 2):             # QFT balik
+    qc.swap(i, t - 1 - i)
+for j in range(t):
+    for m in range(j):
+        qc.cp(-pi / 2 ** (j - m), m, j)
+    qc.h(j)
+qc.measure(range(t), range(t))
+
+c = StatevectorSampler().run([qc], shots=1000).result()[0].data.c.get_counts()
+for bit, v in sorted(c.items()):
+    f = Fraction(int(bit, 2), 2**t).limit_denominator(N)
+    r = f.denominator
+    ket = ""
+    if r % 2 == 0 and pow(a, r, N) == 1:
+        ket = f"faktor {gcd(a**(r//2) - 1, N)} x {gcd(a**(r//2) + 1, N)}"
+    print(bit, v, "fase", f, "r =", r, ket)
+`},
+kode:{j:'Perancang kode koreksi galat',t:'Kode pengulangan jarak d memakai d qubit dan gagal jika lebih dari separuhnya terbalik. Pilih d yang cukup, tetapi jangan boros qubit.',tg:['Pada p = 2%, temukan d terkecil dengan galat logis di bawah 0,1%','Uji pilihanmu dengan 20.000 percobaan','Temukan p saat kode tidak lagi menolong'],
+ html:sl('p','Galat fisik p',.01,.6,.01,.1)+`<div class="sg" id="d">${[1,3,5,7,9].map(d=>`<button data-d="${d}">d = ${d}</button>`).join('')}</div><div id="h"></div><p id="o"></p><div class="bt"><button id="uj" class="b1">Simulasikan 20.000 kali</button></div>`,
+ mulai(e,ok){const q=s=>e.querySelector(s);let d=3,sudah=false;const gb=()=>{const p=+q('#p').value,L=logis(p,d),P=plot(460,220,{x1:.6,xl:'galat fisik p',yl:'galat logis',xt:[0,.1,.2,.3,.4,.5,.6],yt:[0,.25,.5,.75,1]});q('#po').textContent=pct(p);e.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===d));q('#h').innerHTML=P.svg([1,3,5,7,9].map(k=>`<path d="${garis(x=>logis(x,k),0,.6,P)}" fill="none" stroke="${k===d?'#e03a1e':'#9fb0d6'}" stroke-width="${k===d?3:1.5}"/>`).join('')+`<circle cx="${P.X(p)}" cy="${P.Y(L)}" r="6" fill="#e03a1e"/>`);q('#o').innerHTML=`${d} qubit fisik. Galat logis <b>${L<1e-3?(L*100).toFixed(4).replace('.',',')+'%':pct(L)}</b>`+(d>1?L<p?', lebih baik dari tanpa kode.':', tidak lebih baik dari tanpa kode.':'.');sudah=Math.abs(p-.02)<.001&&d===5;if(sudah)ok(0);if(d>1&&L>=p-1e-9)ok(2)};
+  q('#p').oninput=gb;q('#d').onclick=v=>{const b=v.target.closest('button');if(b){d=+b.dataset.d;gb()}};q('#uj').onclick=()=>{const p=+q('#p').value;let g=0;for(let i=0;i<20000;i++){let c=0;for(let j=0;j<d;j++)c+=Math.random()<p;if(c>d/2)g++}q('#o').innerHTML+=`<br>Simulasi: ${g} gagal dari 20.000 (${(g/200).toFixed(3).replace('.',',')}%).`;if(d>1)ok(1)};gb()},
+ py:()=>`# Kode pengulangan 3 qubit dengan sindrom dan koreksi terkontrol
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit.primitives import StatevectorSampler
+
+rng = np.random.default_rng()
+
+def percobaan(p):
+    qc = QuantumCircuit(3, 1)
+    qc.x(0)                         # bit logis 1
+    qc.cx(0, 1); qc.cx(0, 2)        # sandikan
+    for q in range(3):
+        if rng.random() < p:        # derau: X acak
+            qc.x(q)
+    qc.cx(0, 1); qc.cx(0, 2)        # dekode
+    qc.ccx(1, 2, 0)                 # koreksi suara terbanyak
+    qc.measure(0, 0)
+    return qc
+
+for p in (0.02, 0.1, 0.3):
+    hasil = StatevectorSampler().run([percobaan(p) for _ in range(2000)], shots=1).result()
+    galat = np.mean([r.data.c.get_bitstrings()[0] != "1" for r in hasil])
+    print(f"p = {p:.2f}  logis = {galat:.4f}  teori = {3*p**2*(1-p) + p**3:.4f}")
+`},
+qaoa:{j:'Alokasi frekuensi satelit',t:'Enam satelit memakai dua frekuensi. Garis menandai pasangan yang saling mengganggu. Bagi satelit agar <b>sebanyak mungkin garis terpotong</b>: ini Max-Cut. Ketuk dua satelit untuk menambah atau menghapus garis.',tg:['Geser γ dan β sampai ⟨C⟩ 20% di atas tebakan acak','Jalankan pengoptimal klasik','Ambil 500 sampel dan temukan potongan terbaik'],
+ html:`<div class="two"><div id="g"></div><div id="h"></div></div>`+sl('ga','γ',0,3.14,.02,.3)+sl('be','β',0,1.57,.02,.1)+`<p id="o"></p><div class="bt"><button id="op" class="b1">Optimalkan</button><button id="sm">Ambil 500 sampel</button></div>`,
+ mulai(e,ok){const q=s=>e.querySelector(s),n=6;let E=[[0,1],[1,2],[0,2],[2,3],[3,4],[4,5],[3,5]],C,mx,pil=null,war=null;const pos=i=>[110+Math.sin(i*PI/3)*78,98-Math.cos(i*PI/3)*78],peta=()=>{let s='',m=0;const Z=[];for(let i=0;i<22;i++)for(let j=0;j<16;j++){const v=harap(qaoa(n,C,(i+.5)*3.14/22,(j+.5)*1.57/16),C);Z.push([i,j,v])}const lo=Math.min(...Z.map(z=>z[2])),hi=Math.max(...Z.map(z=>z[2]));Z.forEach(([i,j,v])=>{const t=(v-lo)/(hi-lo||1);s+=`<rect x="${22+i*9}" y="${10+(15-j)*9}" width="9.5" height="9.5" fill="rgb(${Math.round(20+t*235)},${Math.round(40+t*t*190)},${Math.round(110-t*60)})"/>`});return s};let hm='';
+  const gb=()=>{const g=+q('#ga').value,b=+q('#be').value,p=qaoa(n,C,g,b),x=harap(p,C);q('#gao').textContent=km(g,2);q('#beo').textContent=km(b,2);q('#g').innerHTML=`<svg class="pl" viewBox="0 0 220 196">${E.map(([a,c])=>{const A=pos(a),B=pos(c),t=war&&war[a]!==war[c];return`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${t?'#e03a1e':'#8a918c'}" stroke-width="${t?4:2.5}"/>`}).join('')}${[...Array(n)].map((_,i)=>{const P=pos(i);return`<g data-v="${i}" style="cursor:pointer"><circle cx="${P[0]}" cy="${P[1]}" r="17" fill="${war?(war[i]?'#1f55d6':'#ffb52e'):'#fff'}" stroke="${pil===i?'#e03a1e':'#14181f'}" stroke-width="${pil===i?5:2.5}"/><text x="${P[0]}" y="${P[1]+5}" text-anchor="middle" ${war&&war[i]?'fill="#fff"':''}>${i}</text></g>`}).join('')}</svg>`;
+   q('#h').innerHTML=`<svg class="pl" viewBox="0 0 228 178">${hm}<circle cx="${22+g/3.14*198}" cy="${10+(1-b/1.57)*144}" r="7" fill="none" stroke="#fff" stroke-width="3"/><text x="120" y="172" text-anchor="middle">γ (terang = ⟨C⟩ besar)</text><text x="12" y="82" text-anchor="middle">β</text></svg>`;q('#o').innerHTML=`⟨C⟩ = <b>${km(x,2)}</b> dari ${E.length} garis. Tebakan acak ${km(E.length/2,2)}, potongan terbaik ${mx}.`;if(x>=E.length/2*1.2)ok(0);return x};
+  const baru=()=>{C=potong(n,E);mx=Math.max(...C);hm=peta();war=null;gb()};q('#ga').oninput=q('#be').oninput=gb;
+  q('#g').onclick=v=>{const t=v.target.closest('[data-v]');if(!t)return;const i=+t.dataset.v;if(pil===null){pil=i;gb();return}if(pil!==i){const a=Math.min(pil,i),b=Math.max(pil,i),k=E.findIndex(x=>x[0]===a&&x[1]===b);if(k>=0){if(E.length>2)E.splice(k,1)}else E.push([a,b])}pil=null;baru()};
+  q('#op').onclick=()=>{let g=+q('#ga').value,b=+q('#be').value,f=(g,b)=>harap(qaoa(n,C,g,b),C),v=-1;for(let i=0;i<22;i++)for(let j=0;j<16;j++){const z=f((i+.5)*3.14/22,(j+.5)*1.57/16);if(z>v){v=z;g=(i+.5)*3.14/22;b=(j+.5)*1.57/16}}let h=.08;while(h>.002){let m=0;for(const[x,y]of[[h,0],[-h,0],[0,h],[0,-h]]){const z=f(g+x,b+y);if(z>v){v=z;g+=x;b+=y;m=1}}if(!m)h/=2}q('#ga').value=g;q('#be').value=b;gb();ok(1)};
+  q('#sm').onclick=()=>{const c=cacah(qaoa(n,C,+q('#ga').value,+q('#be').value),500);let b=-1,k=0;c.forEach((v,i)=>{if(v&&C[i]>b){b=C[i];k=i}});war=[...ket(k,n)].map(Number);gb();const nb=c.reduce((s,v,i)=>s+(C[i]===mx?v:0),0);q('#o').innerHTML+=`<br>Sampel terbaik ${ket(k,n)} memotong <b>${b}</b> garis. ${nb} dari 500 sampel optimal.`;if(b===mx)ok(2)};baru()},
+ py:()=>`import numpy as np
+from scipy.optimize import minimize
+from qiskit import QuantumCircuit
+from qiskit.circuit import ParameterVector
+from qiskit.primitives import StatevectorEstimator, StatevectorSampler
+from qiskit.quantum_info import SparsePauliOp
+
+n, sisi = 6, [(0, 1), (1, 2), (0, 2), (2, 3), (3, 4), (4, 5), (3, 5)]
+p = 2                                                     # lapis QAOA
+C = SparsePauliOp.from_sparse_list(
+    [("ZZ", list(e), -0.5) for e in sisi] + [("", [], 0.5 * len(sisi))], num_qubits=n)
+
+g, b = ParameterVector("g", p), ParameterVector("b", p)
+qc = QuantumCircuit(n)
+qc.h(range(n))
+for k in range(p):
+    for u, v in sisi:
+        qc.rzz(-g[k], u, v)
+    qc.rx(2 * b[k], range(n))
+
+est = StatevectorEstimator()
+biaya = lambda x: -float(est.run([(qc, C, x)]).result()[0].data.evs)
+awal = [minimize(biaya, np.random.uniform(0, 1.5, 2 * p), method="COBYLA") for _ in range(5)]
+opt = min(awal, key=lambda r: r.fun)
+print("<C> =", round(-opt.fun, 3))
+
+# parameter diurutkan menurut nama: b[0], b[1], g[0], g[1]
+ukur = qc.assign_parameters(opt.x)
+ukur.measure_all()
+c = StatevectorSampler().run([ukur], shots=1000).result()[0].data.meas.get_counts()
+nilai = lambda s: sum(s[::-1][u] != s[::-1][v] for u, v in sisi)
+terbaik = max(c, key=nilai)
+print("potongan terbaik:", terbaik[::-1], "memotong", nilai(terbaik), "dari", len(sisi))
+`},
+vqe:{j:'Energi molekul hidrogen',t:'Bahan bakar Arunika adalah H₂. Hamiltoniannya (basis STO-3G) sudah dipetakan ke 2 qubit. Ansatz satu parameter: <b>cos(θ/2)|01⟩ + sin(θ/2)|10⟩</b>. Turunkan energinya sampai akurasi kimia, 1,6 mHa.',tg:['Pada R = 0,735 Å, capai galat di bawah 1,6 mHa dengan menggeser θ','Pindai semua jarak dengan pengoptimal','Tetapkan R di titik energi terendah'],
+ html:sl('r','Jarak R',0,19,1,6)+sl('th','θ',-1.6,.6,.005,.3)+`<div id="h"></div><p id="o"></p><div class="bt"><button id="sc" class="b1">Pindai semua jarak</button><button id="tp">Tetapkan R</button></div><p id="c"></p>`,
+ mulai(e,ok){const q=s=>e.querySelector(s);let T=[];const gb=()=>{const r=H2[+q('#r').value],t=+q('#th').value,E=eH2(r,t),d=(E-r[6])*1000,P=plot(460,230,{x0:.25,x1:3.05,y0:-1.2,y1:-.5,xl:'R (Å)',yl:'energi (Ha)',xt:[.5,1,1.5,2,2.5,3],yt:[-1.2,-1,-.8,-.6]}),L=(k,c,w)=>`<path d="M${H2.filter(h=>h[k]<=-.5).map(h=>P.X(h[0]).toFixed(1)+' '+P.Y(h[k]).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+   q('#ro').textContent=km(r[0],r[0]===.735?3:2)+' Å';q('#tho').textContent=km(t,2);q('#h').innerHTML=P.svg(L(7,'#9aa19c',1.500)+L(6,'#1f55d6',2)+T.map(([i,x])=>`<circle cx="${P.X(H2[i][0])}" cy="${P.Y(x)}" r="4" fill="#12805c"/>`).join('')+`<circle cx="${P.X(r[0])}" cy="${P.Y(Math.min(-.5,E))}" r="7" fill="#e03a1e"/><text x="${P.X(2.25)}" y="${P.Y(-.62)}" fill="#6a716c">Hartree–Fock</text><text x="${P.X(2.25)}" y="${P.Y(-.87)}" fill="#1f55d6">eksak</text>`);q('#o').innerHTML=`E(θ) = <b>${km(E,5)} Ha</b>. Galat ${d<.01?'0,00':km(d,2)} mHa. Hartree–Fock ${km(r[7],5)} Ha.`;if(+q('#r').value===6&&d<1.6)ok(0)};
+  q('#r').oninput=q('#th').oninput=gb;q('#sc').onclick=()=>{T=H2.map((r,i)=>[i,eH2(r,tH2(r))]);q('#th').value=tH2(H2[+q('#r').value]);gb();ok(1)};q('#tp').onclick=()=>{const i=+q('#r').value,m=H2.reduce((a,r,k)=>r[6]<H2[a][6]?k:a,0);if(!T.length)q('#c').textContent='Pindai dulu semua jarak.';else if(i===m){q('#c').textContent='Tepat. Panjang ikatan hasil model 0,735 Å, dekat dengan nilai percobaan sekitar 0,74 Å. Perhatikan Hartree–Fock yang meleset jauh pada R besar.';ok(2)}else q('#c').textContent='Masih ada jarak dengan energi lebih rendah.'};gb()},
+ py:()=>{const[R,g0,z0,z1,zz,K,f,hf]=H2[6];return`import numpy as np
+from scipy.optimize import minimize_scalar
+from qiskit import QuantumCircuit
+from qiskit.circuit import Parameter
+from qiskit.primitives import StatevectorEstimator
+from qiskit.quantum_info import SparsePauliOp
+
+# H2, STO-3G, R = ${R} angstrom, sudah termasuk tolakan inti.
+# Label Pauli Qiskit dibaca dari kanan: karakter terakhir adalah qubit 0.
+H = SparsePauliOp.from_list([
+    ("II", ${g0}), ("IZ", ${z0}), ("ZI", ${z1}),
+    ("ZZ", ${zz}), ("XX", ${K})])
+
+t = Parameter("t")
+qc = QuantumCircuit(2)
+qc.x(1)
+qc.ry(t, 0)
+qc.cx(0, 1)        # cos(t/2)|01> + sin(t/2)|10>
+
+est = StatevectorEstimator()
+E = lambda x: float(est.run([(qc, H, [x])]).result()[0].data.evs)
+r = minimize_scalar(E, bounds=(-1.5, 1.5), method="bounded")
+eksak = np.linalg.eigvalsh(H.to_matrix())[0]
+print(f"VQE    {r.fun:.6f} Ha pada t = {r.x:.4f}")
+print(f"Eksak  {eksak:.6f} Ha, galat {(r.fun - eksak) * 1000:.4f} mHa")
+print(f"Hartree-Fock {E(0):.6f} Ha")
+`}}};
+/* ---------- Antariksa 3D ---------- */
+const V3=THREE.Vector3,col=h=>new THREE.Color(h),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+let bij=11;const rnd=()=>{bij=(bij*16807)%2147483647;return bij/2147483647};
+const NS=`float hh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`;
+// k memilih wajah planet
+const RUPA=[
+ `float l=abs(sin(p.y*3.1416*4.)),m=abs(sin(atan(p.z,p.x)*6.));float g=smoothstep(.10,.0,min(l,m*max(.15,sqrt(1.-p.y*p.y))));c=mix(vec3(.72,.84,.93),vec3(.93,.97,1.),fb(p*3.));c=mix(c,vec3(.16,.33,.62),g*.85);`,
+ `float w=fb(p*2.+vec3(0,t*.02,0));float b=sin(p.y*16.+w*5.)*.5+.5;c=mix(vec3(.93,.55,.28),vec3(.98,.86,.66),b);c=mix(c,vec3(.55,.20,.16),smoothstep(.55,.9,sin(p.y*7.+w*7.)*.5+.5)*.7);`,
+ `float n=fb(p*3.2);c=mix(vec3(.35,.20,.30),vec3(.86,.56,.58),n*1.2);float r=fb(p*9.+3.);c*=.75+.5*r;c=mix(c,vec3(.98,.90,.86),smoothstep(.72,.95,abs(p.y)));`,
+ `float n=fb(p*2.4+1.7);float l=smoothstep(.50,.54,n);c=mix(vec3(.03,.20,.34),vec3(.06,.45,.52),n*1.5);c=mix(c,mix(vec3(.20,.42,.24),vec3(.72,.66,.44),fb(p*7.)),l);float cl=fb(p*3.5+vec3(t*.015,0,4.));c=mix(c,vec3(.97),smoothstep(.55,.78,cl)*.85);`,
+ `float a=acos(clamp(dot(p,normalize(vec3(.25,.25,1.))),-1.,1.));float n=fb(p*4.);c=mix(vec3(.10,.11,.13),vec3(.30,.27,.25),n);float r=sin(a*18.+n*3.);c+=vec3(.95,.50,.12)*smoothstep(.82,1.,r)*smoothstep(1.25,.2,a);e=vec3(1.,.55,.15)*smoothstep(.82,1.,r)*smoothstep(1.25,.2,a)*.8+vec3(1.,.8,.4)*smoothstep(.16,.10,a);`,
+ `float n=fb(p*3.);c=mix(vec3(.16,.30,.12),vec3(.58,.52,.22),n*1.15);float s=hh(floor(p*34.));e=vec3(1.,.82,.35)*step(.985,s)*(.5+.5*sin(t*2.+s*900.));c=mix(c,vec3(.86,.78,.55),smoothstep(.62,.8,fb(p*6.+9.)));`,
+ `float w=fb(vec3(p.x*1.5,p.y*6.,p.z*1.5)+t*.01);float b=sin(p.y*24.+w*3.)*.5+.5;c=mix(vec3(.55,.68,.60),vec3(.91,.90,.76),b*.7+w*.4);c=mix(c,vec3(.30,.45,.45),smoothstep(.3,.0,w)*.7);`,
+ `float n=fb(p*4.+vec3(t*.12,0.,t*.05)),q=hh(floor(p*46.+floor(t*9.)));c=mix(vec3(.12,.13,.17),vec3(.50,.52,.56),n*1.2);float z=smoothstep(.02,.0,abs(fb(p*3.+t*.1)-.5));e=vec3(.75,.85,1.)*z*step(.6,ns(vec3(t*3.,p.y*3.,p.x*3.)))+vec3(.16)*q*step(.5,n);`,
+ `float n=fb(p*2.6+5.);float l=smoothstep(.46,.5,n);c=mix(vec3(.08,.14,.30),mix(vec3(.50,.45,.42),vec3(.78,.74,.68),fb(p*8.)),l);float k=step(.55,hh(floor(p*42.)))*smoothstep(.45,.6,fb(p*5.+2.))*l;e=vec3(1.,.78,.42)*k*malam*1.5;`];
+const planetMat=(k,o={})=>new THREE.ShaderMaterial({uniforms:{t:{value:0},s:{value:new V3()},F:{value:col(o.atm||0xffffff)}},vertexShader:`varying vec3 p,N,W;void main(){p=normalize(position);N=normalize(mat3(modelMatrix)*normal);W=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);}`,
+ fragmentShader:`varying vec3 p,N,W;uniform float t;uniform vec3 s,F;${NS}void main(){vec3 L=normalize(s-W),V=normalize(cameraPosition-W),c=vec3(.5),e=vec3(0.);float d=dot(normalize(N),L),malam=smoothstep(.15,-.2,d);${RUPA[k]}
+  vec3 o=c*(smoothstep(-.12,1.,d)*1.25+.035)+e;float f=pow(1.-max(dot(normalize(N),V),0.),3.);o+=F*f*(smoothstep(-.3,.6,d)*.75+.05);gl_FragColor=vec4(pow(o,vec3(.92)),1.);}`});
+const atmMat=c=>new THREE.ShaderMaterial({uniforms:{s:{value:new V3()},F:{value:col(c)}},transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,vertexShader:`varying vec3 N,W;void main(){N=normalize(mat3(modelMatrix)*normal);W=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);}`,
+ fragmentShader:`varying vec3 N,W;uniform vec3 s,F;void main(){vec3 V=normalize(cameraPosition-W);float f=pow(max(dot(normalize(N),-V),0.),2.5);float d=smoothstep(-.4,.5,dot(normalize(N),normalize(s-W)));gl_FragColor=vec4(F*f*d*1.1,f*d);}`});
+const ringMat=(a,b,c,k)=>new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{A:{value:a},B:{value:b},C:{value:col(c)},t:{value:0}},vertexShader:`varying vec3 q;void main(){q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec3 q;uniform float A,B,t;uniform vec3 C;void main(){float r=(length(q.xy)-A)/(B-A);float w=.5+.5*sin(r*${k}+sin(atan(q.y,q.x)*8.+t)*.5);float a=smoothstep(0.,.06,r)*smoothstep(1.,.9,r)*(.25+.65*w);gl_FragColor=vec4(C*(.55+.6*w),a);}`});
+const gTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.55)');r.addColorStop(.45,'rgba(255,255,255,.13)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const cahaya=(c,s,o=1)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:gTex,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:o}));m.scale.setScalar(s);return m};
+function langit(){ // nebula digambar sekali ke tekstur
+  const w=1024,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),H=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)},n3=(x,y,z)=>{const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);let a=x-i,b=y-j,d=z-k;a=a*a*(3-2*a);b=b*b*(3-2*b);d=d*d*(3-2*d);const L=lerp;return L(L(L(H(i,j,k),H(i+1,j,k),a),L(H(i,j+1,k),H(i+1,j+1,k),a),b),L(L(H(i,j,k+1),H(i+1,j,k+1),a),L(H(i,j+1,k+1),H(i+1,j+1,k+1),a),b),d)},fb=(x,y,z)=>n3(x,y,z)*.5+n3(x*2.1,y*2.1,z*2.1)*.27+n3(x*4.3,y*4.3,z*4.3)*.15+n3(x*9,y*9,z*9)*.08;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=x/w*2*Math.PI,v=y/h*Math.PI,X=Math.sin(v)*Math.cos(u),Y=Math.cos(v),Z=Math.sin(v)*Math.sin(u),band=Math.exp(-((X*.35+Y*.9+Z*.2)**2)*7),n=fb(X*2.2+5,Y*2.2+5,Z*2.2+5),m=fb(X*3+15,Y*3+1,Z*3+9),a=Math.max(0,n-.42)*2.3*(.25+band),b=Math.max(0,m-.5)*2.1*(.2+band),i=(y*w+x)*4;im.data[i]=5+a*30+b*150;im.data[i+1]=8+a*92+b*62;im.data[i+2]=14+a*120+b*44;im.data[i+3]=255}
+  g.putImageData(im,0,0);for(let i=0;i<2600;i++){const y=Math.acos(2*rnd()-1)/Math.PI*h,x=rnd()*w,b=rnd();g.fillStyle=`rgba(${b>.8?'255,215,180':b<.2?'180,210,255':'255,255,255'},${.25+rnd()*.6})`;g.fillRect(x,y,rnd()<.06?2:1,1)}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Mesh(new THREE.SphereGeometry(2400,40,24),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,depthWrite:false,fog:false}));return s}
+function bintang(){const P=[],C=[];for(let i=0;i<2200;i++){const u=rnd()*6.283,z=2*rnd()-1,r=Math.sqrt(1-z*z)*2200;P.push(Math.cos(u)*r,z*2200,Math.sin(u)*r);const b=.5+rnd()*.5,k=rnd();C.push(b,b*(k>.85?.82:.96),b*(k>.85?.65:1))}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return new THREE.Points(g,new THREE.PointsMaterial({size:2.4,sizeAttenuation:false,vertexColors:true,depthWrite:false,transparent:true,opacity:.95}))}
+const UKUR=[17,28,14,20,21,18,25,19,23],ATM=[0xa9ccff,0xffb27a,0xffb4c0,0x8fd0ff,0xff9a4a,0xd8e08a,0xcfe6c8,0xb8c6e6,0x9fc0ff];
+const POS=UKUR.map((_,i)=>{const a=.5+i*1.18,r=190+i*58;return new V3(Math.cos(a)*r,Math.sin(i*1.9)*34,Math.sin(a)*r)}),BASE=new V3(Math.cos(-.35)*175,10,Math.sin(-.35)*175);
+function kapal(){const g=new THREE.Group(),w=new THREE.MeshStandardMaterial({color:0xf1f2ee,roughness:.45,metalness:.15}),k=new THREE.MeshStandardMaterial({color:0x252b33,roughness:.5,metalness:.4}),r=new THREE.MeshStandardMaterial({color:0xe03a1e,roughness:.5}),au=new THREE.MeshStandardMaterial({color:0xe8b04a,roughness:.28,metalness:.85,emissive:0x7a4a08,emissiveIntensity:.5}),A=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);g.add(o);return o};
+  // hidung menghadap -z
+  const L=[[0,-3.3],[.28,-3.05],[.56,-2.4],[.74,-1.4],[.8,-.2],[.78,1],[.62,1.75],[.5,2]].map(p=>new THREE.Vector2(p[0],p[1]));const h=new THREE.Mesh(new THREE.LatheGeometry(L,28),w);h.rotation.x=Math.PI/2;g.add(h);A(new THREE.CylinderGeometry(.5,.5,.06,28),k,0,0,1.98,Math.PI/2);
+  A(new THREE.CylinderGeometry(.805,.8,.22,28),r,0,0,-.75,Math.PI/2);A(new THREE.SphereGeometry(.47,20,14),new THREE.MeshStandardMaterial({color:0x12202e,roughness:.08,metalness:.7}),0,.42,-1.55).scale.set(.8,.75,1.5);
+  for(const s of[-1,1]){const sh=new THREE.Shape();sh.moveTo(0,-.9);sh.lineTo(2.5,.7);sh.lineTo(2.5,1.35);sh.lineTo(0,1.3);const e=new THREE.ExtrudeGeometry(sh,{depth:.09,bevelEnabled:false}),m=new THREE.Mesh(e,w);m.rotation.x=Math.PI/2;m.position.set(s*.6,0,0);m.scale.x=s;m.material=w.clone();m.material.side=THREE.DoubleSide;g.add(m);A(new THREE.BoxGeometry(.1,.16,1.5),r,s*3.12,0,1.0);A(new THREE.CylinderGeometry(.3,.36,1.5,18),k,s*1.25,-.1,1.35,Math.PI/2);const n=A(new THREE.CylinderGeometry(.27,.2,.16,18),new THREE.MeshBasicMaterial({color:0x9fd8ff}),s*1.25,-.1,2.13,Math.PI/2)}
+  const fin=new THREE.Shape();fin.moveTo(0,0);fin.lineTo(1.5,0);fin.lineTo(1.6,1.25);fin.lineTo(1.05,1.25);const f=new THREE.Mesh(new THREE.ExtrudeGeometry(fin,{depth:.08,bevelEnabled:false}),r.clone());f.material.side=THREE.DoubleSide;f.rotation.y=-Math.PI/2;f.position.set(.04,.6,.35);g.add(f);
+  // sembilan cincin emas: modul komputer kuantum yang sudah ditemukan
+  const md=[...Array(9)].map((_,i)=>{const m=A(new THREE.TorusGeometry(.83-Math.max(0,i-5)*.035,.045,10,36),au,0,0,-.42+i*.2);m.visible=false;return m});
+  const api=[-1,1].map(s=>{const c=cahaya(0x8fd0ff,1.6);c.position.set(s*1.25,-.1,2.35);g.add(c);return c});g.userData={md,api};return g}
+/* bola Bloch holografik */
+function holo(n){const g=new THREE.Group(),B=[];const ring=(c,o)=>new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(64)].map((_,i)=>new V3(Math.cos(i*Math.PI/32),0,Math.sin(i*Math.PI/32)))),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o}));
+  for(let i=0;i<n;i++){const b=new THREE.Group();b.add(new THREE.Mesh(new THREE.SphereGeometry(1,32,20),new THREE.MeshBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.10,depthWrite:false})));const q=ring(0xffffff,.55);b.add(q);for(const[a,c]of[[0,.3],[Math.PI/2,.3]]){const m=ring(0xffffff,c);m.rotation.set(Math.PI/2,0,a);b.add(m)}for(const y of[.5,-.5]){const m=ring(0xffffff,.16);m.scale.setScalar(Math.sqrt(1-y*y));m.position.y=y;b.add(m)}
+   const ax=(a,b_)=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b_]),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));b.add(l)};ax(new V3(0,-1.12,0),new V3(0,1.12,0));ax(new V3(-1.12,0,0),new V3(1.12,0,0));ax(new V3(0,0,-1.12),new V3(0,0,1.12));
+   const T=(s,x,y,z,z_=.34)=>{const c=document.createElement('canvas');c.width=128;c.height=64;const k=c.getContext('2d');k.font='600 44px "IBM Plex Mono",monospace';k.fillStyle='#fff';k.textAlign='center';k.textBaseline='middle';k.fillText(s,64,34);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.scale.set(z_*2,z_,1);m.position.set(x,y,z);b.add(m)};T('|0⟩',0,1.3,0);T('|1⟩',0,-1.3,0);T('|+⟩',0,0,1.36,.28);T('|+i⟩',1.42,0,0,.28);if(n>1)T('q'+i,-1.1,1.05,0,.34);
+   const ar=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color:0xff5a36});const s=new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,1,12),mt);s.position.y=.5;const h=new THREE.Mesh(new THREE.ConeGeometry(.1,.24,18),mt);h.position.y=1;ar.add(s,h);b.add(ar);const o=new THREE.Mesh(new THREE.SphereGeometry(.07,14,10),mt);b.add(o);b.userData={ar,s,h,o,v:new V3(0,1,0),t:new V3(0,1,0)};g.add(b);B.push(b)}
+  g.userData={B};return g}
+// sumbu Bloch x,y,z ditaruh pada z,x,y layar
+const arah=(b,x,y,z)=>b.userData.t.set(y,z,x);
+function gerakHolo(g,dt){const Y=new V3(0,1,0);g.userData.B.forEach(b=>{const u=b.userData;u.v.lerp(u.t,1-Math.exp(-dt*9));const l=u.v.length();u.ar.visible=l>.06;if(l>.06){u.ar.quaternion.setFromUnitVectors(Y,u.v.clone().normalize());u.s.scale.y=l-.1;u.s.position.y=(l-.1)/2;u.h.position.y=l-.1}})}
+const PX=e=>ROT?{x:e.clientY,y:VW-e.clientX}:{x:e.clientX,y:e.clientY};
+const rc=el=>{const r=el.getBoundingClientRect();return ROT?{left:r.top,right:r.bottom,top:VW-r.right,bottom:VW-r.left,width:r.height,height:r.width}:r};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const start=()=>{
+/* ----- simpanan ----- */
+const KEY='odisei-qubit-v1',DEF={m:{},l:{},c:{},a:{},su:[],uji:0,nu:0,snd:1,mus:1,seen:0};let S={...DEF},bisa=false;try{const s=localStorage.getItem(KEY);if(s)Object.assign(S,JSON.parse(s));localStorage.setItem(KEY,JSON.stringify(S));bisa=true}catch(e){}
+try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=()=>document.body.classList.contains('touch');if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+const aps=i=>[PL[i].ap,PL[i].ap2].filter(Boolean),hit=(o,i)=>Object.keys(o).filter(k=>k.startsWith(i+'-')).length,nl=i=>LAB[i].length;
+const lengkap=i=>hit(S.m,i)===4&&hit(S.l,i)>=3&&aps(i).every(k=>S.a[k]),modul=()=>PL.filter((_,i)=>lengkap(i)).length,berikut=()=>{const i=PL.findIndex((_,k)=>!lengkap(k));return i<0?9:i};
+const TOT=36+LAB.flat().length+10,maju=()=>Object.keys(S.m).length+Object.keys(S.l).length+Object.keys(S.a).length,PKT=()=>{const m=modul();return m>8?'Komandan Kuantum':m>5?'Spesialis Misi':m>3?'Insinyur Kuantum':m>1?'Navigator':'Kadet'};
+/* ----- suara ----- */
+let AC,mg,sg,en,enF,tm=0,ck=0;
+function audio(){if(AC){if(AC.state!=='running')AC.resume();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.connect(AC.destination);mg=AC.createGain();sg=AC.createGain();mg.connect(c);sg.connect(c);
+  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;enF=AC.createBiquadFilter();enF.type='lowpass';enF.frequency.value=90;en=AC.createGain();en.gain.value=0;s.connect(enF);enF.connect(en);en.connect(sg);s.start();vol();AC.resume();tm=AC.currentTime+.2;setInterval(lagu,300)}catch(e){AC=null}}
+const vol=()=>{if(!AC)return;mg.gain.setTargetAtTime(S.mus?.55:0,AC.currentTime,.1);sg.gain.setTargetAtTime(S.snd?.6:0,AC.currentTime,.05)};document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(AC)document.hidden?AC.suspend():AC.resume()});
+function nada(f,t,d,v,ty='sine',o=sg,to,at=.01){if(!AC)return;const a=AC.createOscillator(),g=AC.createGain();a.type=ty;a.frequency.setValueAtTime(f,t);if(to)a.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+d);a.connect(g);g.connect(o);a.start(t);a.stop(t+d+.05)}
+const hz=n=>440*2**((n-69)/12),CH=[[45,57,64,71,72],[41,57,60,64,72],[48,55,64,67,71],[43,55,62,66,71],[45,57,64,67,76],[38,57,62,65,69],[41,55,60,64,69],[40,56,59,64,68]];
+function lagu(){if(!AC||AC.state!=='running'||!S.mus)return;const n=AC.currentTime;if(tm<n)tm=n+.1;while(tm<n+1.5){const c=CH[ck%CH.length];c.forEach((p,i)=>{nada(hz(p),tm,8.5,i?.055:.13,'triangle',mg,0,2.4);if(i>1)nada(hz(p)*1.004,tm,8.2,.022,'sawtooth',mg,0,3)});for(let i=0;i<6;i++)if((i*5+ck*3)%4)nada(hz(c[2+(i*2+ck)%3]+12),tm+i*1.05+.4,2.6,.05,'sine',mg,0,.02);tm+=6.6;ck++}}
+function sfx(k){if(!AC||!S.snd)return;const t=AC.currentTime;({ui:()=>nada(880,t,.06,.14,'sine'),pas:()=>{nada(520,t,.07,.2,'triangle');nada(1040,t+.05,.09,.14)},hps:()=>nada(420,t,.12,.2,'triangle',sg,180),ok:()=>[72,76,79,84].forEach((n,i)=>nada(hz(n),t+i*.08,.6,.2,'triangle')),no:()=>{nada(220,t,.2,.2,'sawtooth',sg,150);nada(150,t+.15,.3,.16,'sawtooth',sg,100)},warp:()=>{nada(70,t,3.4,.5,'sawtooth',sg,420,1.4);nada(300,t+2.6,1.4,.3,'sine',sg,60)},dok:()=>{nada(110,t,.5,.4,'sine',sg,70);nada(660,t+.3,.5,.13)},suar:()=>[84,88,91,96].forEach((n,i)=>nada(hz(n),t+i*.13,1.2,.13)),mod:()=>[60,64,67,72,76,79,84].forEach((n,i)=>nada(hz(n),t+i*.11,1.6,.2,'triangle'))}[k]||(()=>{}))()}
+document.addEventListener('click',e=>{if(e.target.closest('button')){audio();sfx('ui')}});
+/* ----- panggung ----- */
+const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,5000);
+const sky=langit(),bt=bintang();sc.add(sky,bt);sc.add(new THREE.HemisphereLight(0xbfd4ff,0x3a2a22,1.15));const mat=new THREE.DirectionalLight(0xfff0d8,3.2);sc.add(mat,mat.target);
+{const s=new THREE.Mesh(new THREE.SphereGeometry(42,40,24),new THREE.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:`varying vec3 p,N,W;void main(){p=normalize(position);N=normal;W=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);}`,fragmentShader:`varying vec3 p,N,W;uniform float t;${NS}void main(){float n=fb(p*5.+t*.05),f=dot(N,normalize(cameraPosition-W));gl_FragColor=vec4(mix(vec3(1.,.55,.16),vec3(1.,.95,.75),clamp(n*.9+f*.45,0.,1.)),1.);}`}));s.name='surya';sc.add(s,cahaya(0xffc070,330,.9),cahaya(0xfff2d0,150,.9))}
+const PN=PL.map((p,i)=>{const g=new THREE.Group(),r=UKUR[i],m=new THREE.Mesh(new THREE.SphereGeometry(r,64,40),planetMat(i,{atm:ATM[i]}));g.position.copy(POS[i]);g.add(m);const a=new THREE.Mesh(new THREE.SphereGeometry(r*1.13,48,30),atmMat(ATM[i]));g.add(a);const X=[];
+  const cin=(A,B,c,k,rx,ry)=>{const q=new THREE.Mesh(new THREE.RingGeometry(r*A,r*B,128,1),ringMat(r*A,r*B,c,k));q.rotation.set(rx,ry,0);g.add(q);X.push(q)};
+  if(i===0){cin(1.38,1.42,0xbcd4ff,'1.',Math.PI/2,0);cin(1.5,1.54,0xffffff,'1.',0,.5)}if(i===1)cin(1.45,2.05,0xffc890,'22.',1.25,.2);if(i===6)cin(1.3,2.5,0xe9e2c0,'62.',1.15,-.3);
+  if(i===2){const k=new THREE.Mesh(m.geometry,m.material);k.scale.setScalar(.82);k.position.set(r*2.5,r*.5,-r*.8);g.add(k);g.userData.kem=k}
+  if(i===3)for(const z of[0,1,2]){const t=new THREE.Mesh(new THREE.TorusGeometry(r*.42,r*.035,12,60),new THREE.MeshStandardMaterial({color:0xdfe6ea,roughness:.4,metalness:.5,emissive:0x2f9fd0,emissiveIntensity:.5})),b=z*2.094;t.position.set(Math.cos(b)*r*1.75,Math.sin(b*2)*r*.25,Math.sin(b)*r*1.75);t.lookAt(0,0,0);t.rotateY(Math.PI/2);g.add(t)}
+  if(i===7||i===8){const n=i===7?70:26,q=new THREE.InstancedMesh(i===7?new THREE.IcosahedronGeometry(1,0):new THREE.BoxGeometry(1,.5,2.6),new THREE.MeshStandardMaterial({color:i===7?0x8d8a86:0xe8eaec,roughness:.8,flatShading:true}),n),M=new THREE.Object3D();for(let k=0;k<n;k++){const b=rnd()*6.283,d=r*(1.5+rnd()*.5);M.position.set(Math.cos(b)*d,(rnd()-.5)*r*(i===7?.35:1.3),Math.sin(b)*d);M.rotation.set(rnd()*6,rnd()*6,rnd()*6);M.scale.setScalar(.25+rnd()*.8);M.updateMatrix();q.setMatrixAt(k,M.matrix)}g.add(q);X.push(q)}
+  sc.add(g);return{g,m,a,X,r}});
+const sts=new THREE.Group();{const w=new THREE.MeshStandardMaterial({color:0xeceeea,roughness:.5}),r=new THREE.MeshStandardMaterial({color:0xd93517,roughness:.5}),t=new THREE.Mesh(new THREE.TorusGeometry(7,1,14,60),w);sts.add(t);for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,14,10),w);b.rotation.z=i*Math.PI/3;sts.add(b)}const h=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,6,24),r);h.rotation.x=Math.PI/2;sts.add(h);for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(9,.1,3),new THREE.MeshStandardMaterial({color:0x1c3a78,roughness:.3,metalness:.4}));p.position.set(s*7,0,5);sts.add(p)}sts.add(cahaya(0xffb090,10,.5));sts.position.copy(BASE);sc.add(sts)}
+{const n=420,q=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x8a8078,roughness:.95,flatShading:true}),n),M=new THREE.Object3D();for(let k=0;k<n;k++){const a=rnd()*6.283,d=395+(rnd()-.5)*34;M.position.set(Math.cos(a)*d,-46+(rnd()-.5)*20,Math.sin(a)*d);M.rotation.set(rnd()*6,rnd()*6,0);M.scale.setScalar(.6+rnd()**3*5);M.updateMatrix();q.setMatrixAt(k,M.matrix)}q.frustumCulled=false;sc.add(q)}
+const sua=SUAR.map((_,i)=>{const a=i<8?POS[i].clone().lerp(POS[i+1],.5):POS[i-7].clone().multiplyScalar(1.14),g=new THREE.Group();a.y+=18+i%3*9;g.position.copy(a);g.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.5,0),new THREE.MeshBasicMaterial({color:0xffd08a,wireframe:true})),new THREE.Mesh(new THREE.OctahedronGeometry(.7,0),new THREE.MeshBasicMaterial({color:0xfff0cf})),cahaya(0xffb860,13,.7));g.visible=!S.su.includes(i);sc.add(g);return g});
+const kp=kapal();sc.add(kp);const modulUI=()=>{const n=PL.map((_,i)=>lengkap(i));kp.userData.md.forEach((m,i)=>m.visible=n[i])};
+// debu antariksa memberi kesan kecepatan
+const DB=260,dbP=new Float32Array(DB*6),dbD=[...Array(DB)].map(()=>{const a=Math.random()*6.283,r=5+Math.random()*46;return[Math.cos(a)*r,Math.sin(a)*r,-Math.random()*220+40]}),dbG=new THREE.BufferGeometry();dbG.setAttribute('position',new THREE.BufferAttribute(dbP,3));const debu=new THREE.LineSegments(dbG,new THREE.LineBasicMaterial({color:0xcfe2ff,transparent:true,opacity:.5,depthWrite:false}));debu.frustumCulled=false;sc.add(debu);
+/* ----- kendali ----- */
+let mode='title',W=0,HH=0,ox=0,oy=0,time=0,last=0,frames=0,slow=0,pr=Math.min(devicePixelRatio||1,2),trans=null;R.setPixelRatio(pr);const K={},me={p:BASE.clone().add(new V3(24,7,24)),yaw:0,pit:0,rol:0,v:0,f:0},ptr=new Map();let stick=null,gas=0,dekat=-1,warp=null,tuju=null;
+const hadap=q=>{const d=q.clone().sub(me.p);me.yaw=Math.atan2(-d.x,-d.z);me.pit=Math.atan2(d.y,Math.hypot(d.x,d.z))};hadap(POS[Math.min(8,berikut())]);
+const modal=()=>$('#mo').classList.contains('show');
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modal()){tutup();return}if(e.target.closest?.('input'))return;if(mode==='code'){if((e.key==='Delete'||e.key==='Backspace')&&LK?.sel!=null){e.preventDefault();LK.hapus()}return}if(mode!=='ruang'||modal()||e.ctrlKey||e.metaKey)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault();document.activeElement?.blur?.()}document.body.classList.remove('touch');K[e.code]=1;if(!e.repeat){if(e.code==='KeyE'&&dekat>=0)merapat(dekat);if(e.code==='KeyF')otomatis();if(e.code==='KeyM')peta()}});
+addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0;gas=0});
+cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',e=>{audio();document.activeElement?.blur?.();if(e.pointerType==='touch')document.body.classList.add('touch');if(mode==='title')return;try{cv.setPointerCapture(e.pointerId)}catch(_){}const q=PX(e);if(e.pointerType==='touch'&&mode==='ruang'&&!stick&&q.x<W*.5){stick={id:e.pointerId,...q,dx:0,dy:0};const s=$('#stick');s.style.left=q.x+'px';s.style.top=q.y+'px';s.classList.add('on');return}ptr.set(e.pointerId,q)});
+cv.addEventListener('pointermove',e=>{const q=PX(e);if(stick?.id===e.pointerId){let x=q.x-stick.x,y=q.y-stick.y;const l=Math.hypot(x,y),m=50;if(l>m){x*=m/l;y*=m/l}stick.dx=x/m;stick.dy=y/m;$('#stick i').style.transform=`translate(${x}px,${y}px)`;return}const p=ptr.get(e.pointerId);if(!p)return;const dx=q.x-p.x,dy=q.y-p.y;if(mode==='ruang'&&!warp){me.yaw-=dx*.0042;me.pit=clamp(me.pit-dy*.0035,-1.2,1.2);me.rol=clamp(me.rol-dx*.006,-.7,.7)}else if(mode==='code')pg.hy=clamp(pg.hy+dx*.008,-3,3);p.x=q.x;p.y=q.y});
+const lepas=e=>{if(stick?.id===e.pointerId){stick=null;$('#stick').classList.remove('on');$('#stick i').style.transform=''}ptr.delete(e.pointerId)};cv.addEventListener('pointerup',lepas);cv.addEventListener('pointercancel',lepas);
+$('#gas').addEventListener('pointerdown',e=>{e.preventDefault();gas=1});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#gas').addEventListener(n,()=>gas=0));
+const ease=k=>k<.5?4*k**3:1-(2-2*k)**3/2;
+function otomatis(i=berikut()){if(warp||mode!=='ruang')return;const T=i===9?BASE:POS[i],r=i===9?8:UKUR[i],d=me.p.clone().sub(T).setLength(r+13);d.y=Math.abs(d.y)*.4+4;const B=T.clone().add(d);if(me.p.distanceTo(B)<12){hadap(T);return}const M=me.p.clone().add(B).multiplyScalar(.5),j=M.length();if(j<130)M.setLength(150);M.y+=45;warp={t:0,a:me.p.clone(),m:M,b:B,T,i,d:clamp(me.p.distanceTo(B)/110,2.2,4.4)};tuju=i;sfx('warp')}
+function terbang(dt){const E=new THREE.Euler(0,0,0,'YXZ');if(warp){warp.t+=dt/warp.d;const k=ease(Math.min(1,warp.t)),P=t=>warp.a.clone().multiplyScalar((1-t)**2).addScaledVector(warp.m,2*t*(1-t)).addScaledVector(warp.b,t*t),p=P(k),q=P(Math.min(1,k+.02)),d=(warp.t>.82?warp.T.clone().sub(p):q.sub(p));const Y=Math.atan2(-d.x,-d.z),X=Math.atan2(d.y,Math.hypot(d.x,d.z));let e=Y-me.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));const s=1-Math.exp(-dt*5);me.rol=lerp(me.rol,clamp(e*1.3,-.8,.8),s);me.yaw+=e*s;me.pit=lerp(me.pit,X,s);me.v=lerp(me.v,warp.t<.85?260:20,1-Math.exp(-dt*3));me.p.copy(p);if(warp.t>=1){warp=null;me.v=0;sfx('dok')}}
+  else{let x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=(K.ArrowDown?1:0)-(K.ArrowUp?1:0),th=(K.KeyW||gas?1:0)-(K.KeyS?.5:0);if(stick){x=stick.dx;y=stick.dy}const bo=K.ShiftLeft||K.ShiftRight||K.Space;me.yaw-=x*1.25*dt;me.pit=clamp(me.pit-y*1*dt,-1.2,1.2);me.rol=lerp(me.rol,-x*.6,1-Math.exp(-dt*4));me.v=lerp(me.v,bo?120:gas?85:th*52,1-Math.exp(-dt*(th||bo?1.6:1.1)));E.set(me.pit,me.yaw,0);me.p.addScaledVector(new V3(0,0,-1).applyEuler(E),me.v*dt);
+   PN.forEach((q,i)=>{const d=me.p.clone().sub(POS[i]),m=q.r+4;if(d.length()<m)me.p.copy(POS[i]).add(d.setLength(m))});if(me.p.length()<52)me.p.setLength(52);if(me.p.length()>1000)me.p.setLength(1000)}
+  E.set(me.pit,me.yaw,me.rol);kp.quaternion.setFromEuler(E);kp.position.copy(me.p);
+  let b=1e9;dekat=-1;[...POS,BASE].forEach((q,i)=>{const d=me.p.distanceTo(q)-(i===9?8:UKUR[i]);if(d<b){b=d;if(d<19)dekat=i}});
+  sua.forEach((g,i)=>{if(g.visible&&!warp&&me.p.distanceTo(g.position)<9){g.visible=false;S.su.push(i);save();sfx('suar');buka('Suar sejarah '+SUAR[i][0],`<p>${SUAR[i][1]}</p><p>${S.su.length} dari ${SUAR.length} suar ditemukan.</p>`)}})}
+/* ----- planet: misi ----- */
+let pg={i:0,t:'m',k:0,hy:0},hl=null,LK=null,tmr=0;
+function setMode(m){mode=m;document.body.dataset.mode=m;trans={t:0,p:cam.position.clone(),q:cam.quaternion.clone()};stick=null;ptr.clear();gas=0;for(const k in K)K[k]=0;$('#stick').classList.remove('on')}
+function merapat(i){tutup();if(i===9){ujian();return}sfx('dok');const a=!S.m[i+'-0']&&!S['lihat'+i];pg.i=i;setMode('code');const m=[0,1,2,3].find(k=>!S.m[i+'-'+k]),l=LAB[i].findIndex((_,k)=>!S.l[i+'-'+k]),p=aps(i).findIndex(k=>!S.a[k]);m!==undefined?tab('m',m):l>=0?tab('l',l):p>=0?tab('a',p):tab('m',0);if(a){S['lihat'+i]=1;save();toast(PL[i].c,7000)}}
+function keluar(){clearInterval(tmr);$('#toast').classList.remove('show');LK=null;setHolo(0);const i=pg.i,d=me.p.clone().sub(POS[i]).setLength(UKUR[i]+13);me.p.copy(POS[i]).add(d);me.v=0;if(lengkap(i)&&berikut()!==i)hadap(berikut()===9?BASE:POS[berikut()]);setMode('ruang');hudT()}
+$('#kl').onclick=keluar;
+function tabs(){const i=pg.i,B=(t,k,n,ok)=>`<button data-t="${t}" data-k="${k}" class="${pg.t===t&&pg.k===k?'on ':''}${ok?'ok':''}" aria-label="${{m:'Materi',l:'Lab',a:'Aplikasi'}[t]} ${k+1}">${n}</button>`;$('#jd').textContent=PL[i].n;$('#tb').innerHTML=`<div><span>Materi</span>${PL[i].m.map((_,k)=>B('m',k,'M'+(k+1),S.m[i+'-'+k])).join('')}</div><div><span>Lab</span>${LAB[i].map((_,k)=>B('l',k,'L'+(k+1),S.l[i+'-'+k])).join('')}</div><div><span>Aplikasi</span>${aps(i).map((q,k)=>B('a',k,'A'+(k+1),S.a[q])).join('')}</div>`}
+$('#tb').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t,+b.dataset.k)};
+function tab(t,k){clearInterval(tmr);LK=null;pg.t=t;pg.k=k;tabs();const b=$('#bd');b.scrollTop=0;b.onclick=b.onchange=null;t==='m'?materi(b):t==='l'?lab(b):apl(b)}
+function lanjutT(){const i=pg.i;if(pg.t==='m'&&pg.k<3)return['m',pg.k+1,'Materi berikutnya'];if(pg.t==='m')return['l',0,'Ke lab'];if(pg.t==='l'&&pg.k<nl(i)-1)return['l',pg.k+1,'Lab berikutnya'];if(pg.t==='l')return['a',0,'Ke aplikasi'];if(pg.k<aps(i).length-1)return['a',pg.k+1,'Aplikasi berikutnya'];return null}
+const tblLanjut=()=>{const n=lanjutT();return`<div class="bt"><button class="b1" id="lj">${n?n[2]:lengkap(pg.i)?'Lanjutkan perjalanan':'Selesai'}</button></div>`},pasangLanjut=()=>{const n=lanjutT(),b=$('#lj');if(b)b.onclick=()=>n?tab(n[0],n[1]):keluar()};
+function catat(o,k){const ada=o[k],was=lengkap(pg.i);o[k]=o[k]||1;save();tabs();if(!was&&lengkap(pg.i)){modulUI();setTimeout(()=>{sfx('mod');const n=modul();buka('Modul ditemukan: '+PL[pg.i].mod,`<p>${n} dari 9 modul terpasang di Arunika. Cincin emas baru menyala di badan kapal.</p><p>Pangkatmu: <b>${PKT()}</b></p>${n===9?'<p><b>Komputer kuantum Arunika utuh kembali.</b> Kembali ke Pangkalan untuk menempuh ujian akhir.</p>':''}`)},700)}return!ada}
+/* ----- gambar rangkaian ----- */
+const CW=52,RH=50,LX=44,fasaW=p=>`hsl(${(218+p*180/PI+720)%360} 78% ${52-Math.abs(Math.sin(p))*8}%)`;
+function pak(ops,n,c0=0){const b=Array(n).fill(c0);ops.forEach(o=>{const a=Math.min(...o.q),z=Math.max(...o.q);let c=c0;for(let r=a;r<=z;r++)c=Math.max(c,b[r]);o.c=c;for(let r=a;r<=z;r++)b[r]=c+1});return Math.max(c0,...b)}
+function gbr(n,ops,cols,o={}){const X=c=>LX+c*CW+CW/2,Y=r=>r*RH+RH/2,w=LX+cols*CW+10;let s='';for(let r=0;r<n;r++)s+=`<text x="6" y="${Y(r)+5}" font-size="15">q${r}</text><path d="M34 ${Y(r)}H${w-4}" stroke="#14181f" stroke-width="1.5"/>`;
+  if(o.zona)o.zona.forEach(([a,b])=>{s+=`<rect x="${LX+a*CW+3}" y="2" width="${(b-a)*CW-6}" height="${n*RH-4}" fill="#1f55d60d" stroke="#1f55d6" stroke-dasharray="4 5" rx="4"/>`});
+  ops.forEach((g,i)=>{const x=X(g.c),ak=o.hi===i||o.sel===i,f=g.u===undefined&&o.zona?'#e3e5e0':'#fff',st=`stroke="${ak?'#d93517':'#14181f'}" stroke-width="${ak?3:1.5}"`,B=(r,t,z=17)=>`<rect x="${x-20}" y="${Y(r)-18}" width="40" height="36" rx="4" fill="${f}" ${st}/><text x="${x}" y="${Y(r)+(g.a!==undefined?-1:6)}" text-anchor="middle" font-size="${g.a!==undefined?14:z}">${t}</text>${g.a!==undefined?`<text x="${x}" y="${Y(r)+13}" text-anchor="middle" font-size="11.5">${spi(g.a)}</text>`:''}`,D=r=>`<circle cx="${x}" cy="${Y(r)}" r="6" fill="${ak?'#d93517':'#14181f'}"/>`,P=r=>`<circle cx="${x}" cy="${Y(r)}" r="14" fill="${f}" ${st}/><path d="M${x-14} ${Y(r)}h28M${x} ${Y(r)-14}v28" ${st}/>`,Z=r=>`<path d="M${x-8} ${Y(r)-8}l16 16m0-16l-16 16" ${st.replace(/width="[^"]*"/,'width="3"')}/>`,a=Math.min(...g.q),z=Math.max(...g.q);let t=a<z&&g.g!=='U'?`<path d="M${x} ${Y(a)}V${Y(z)}" ${st}/>`:'';const q=g.q;
+   if(g.g==='U')t+=`<rect x="${x-22}" y="${Y(a)-20}" width="44" height="${(z-a)*RH+40}" rx="4" fill="#dfe6f7" ${st}/><text x="${x}" y="${Y((a+z)/2)+6}" text-anchor="middle" font-size="15">${g.nm.replace('_','')}</text>`;else if(g.g==='CX')t+=D(q[0])+P(q[1]);else if(g.g==='CZ')t+=D(q[0])+D(q[1]);else if(g.g==='CP')t+=D(q[0])+B(q[1],'P');else if(g.g==='SWAP')t+=Z(q[0])+Z(q[1]);else if(g.g==='CCX')t+=D(q[0])+D(q[1])+P(q[2]);else if(g.g==='CCZ')t+=q.map(D).join('');else if(g.g==='RZZ')t+=B(q[0],'ZZ')+B(q[1],'ZZ');else t+=B(q[0],GT[g.g].s||g.g);s+=`<g ${g.u!==undefined?`data-u="${g.u}" style="cursor:grab"`:''}>${t}</g>`});
+  return`<svg viewBox="0 0 ${w} ${n*RH}" width="${w}" height="${n*RH}">${s}</svg>`}
+function batangS(s,o={}){const p=peluang(s),n=s.n,N=p.length,lb=N<=16,w=lb?Math.max(34,Math.min(70,460/N)):16,H=118,tg=o.tg&&peluang(o.tg);return`<svg class="pl" style="max-width:${Math.max(300,N*w+20)}px" viewBox="0 0 ${N*w+10} ${H+26}">${p.map((v,i)=>{const x=5+i*w,h=v*(H-20),f=Math.atan2(s.im[i],s.re[i]);return`${tg?`<rect x="${x+w*.1}" y="${H-tg[i]*(H-20)}" width="${w*.8}" height="${tg[i]*(H-20)}" fill="none" stroke="#14181f" stroke-width="1.5" stroke-dasharray="4 3"/>`:''}<rect x="${x+w*.16}" y="${H-h}" width="${w*.68}" height="${h}" fill="${fasaW(f)}"/>${lb?`<text x="${x+w/2}" y="${H+17}" text-anchor="middle">${ket(i,n)}</text>${v>.004?`<text x="${x+w/2}" y="${H-h-5}" text-anchor="middle">${Math.round(v*100)}%</text>`:''}`:''}`}).join('')}<path d="M3 ${H}H${N*w+7}" stroke="#14181f" stroke-width="1.5"/></svg>`}
+const legFasa=`<p class="ct" style="font-size:15px;margin:4px 0 0">Tinggi = peluang. Warna = fase: ${[[0,'0'],[PI/2,'π/2'],[PI,'π'],[-PI/2,'−π/2']].map(([f,t])=>`<i style="width:14px;height:14px;background:${fasaW(f)}"></i>${t}`).join(' ')}</p>`;
+function setHolo(s){if(!s){if(hl){sc.remove(hl);hl=null}return}if(!hl||hl.userData.n!==s.n){if(hl)sc.remove(hl);hl=holo(s.n);hl.userData.n=s.n;sc.add(hl)}hl.userData.B.forEach((b,q)=>arah(b,...bola(s,q)))}
+/* ----- materi dan peraga ----- */
+function materi(b){const i=pg.i,k=pg.k,c=PL[i].m[k],ur=[0,1,2].sort(()=>Math.random()-.5);b.innerHTML=`<h3>${c.j}</h3><p>${c.t}</p><div class="wg" id="wg"></div><div class="tn"><b>${c.q}</b><div class="op">${ur.map(x=>`<button data-o="${x}">${c.o[x]}</button>`).join('')}</div><div id="kt"></div></div>`;peraga($('#wg'),c.w);
+  $('.op').onclick=e=>{const q=e.target.closest('button');if(!q||$('#lj'))return;const y=+q.dataset.o===c.a;q.classList.add(y?'be':'sa');sfx(y?'ok':'no');if(y){catat(S.m,i+'-'+k);$('#kt').innerHTML=`<div class="kt_">${c.k}</div>${tblLanjut()}`;pasangLanjut();$('#lj').scrollIntoView({block:'nearest'})}else $('#kt').innerHTML='<div class="kt_ no">Belum tepat. Coba jalankan peraganya, lalu pilih lagi.</div>'};
+  if(S.m[i+'-'+k]){$('#kt').innerHTML=tblLanjut();pasangLanjut()}}
+function peraga(e,w){const q=s=>e.querySelector(s),[t,...a]=w;
+ if(t==='step'){const n=a[0],ops=urai(a[1]),cols=pak(ops,n);let k=0;e.innerHTML=`<div class="kt"></div><div class="ct"><button id="s0">Mundur</button><button id="sp">Putar</button><button id="s1">Maju</button><span></span></div><div id="sb"></div>${legFasa}`;const gb=()=>{const s=jalan(n,ops.slice(0,k));q('.kt').innerHTML=gbr(n,ops,cols,{hi:k-1});q('.ct span').textContent=k?`${k}/${ops.length}: ${ops[k-1].g==='U'?'orakel '+ops[k-1].nm.replace('_',''):GT[ops[k-1].g].nama.split(':')[0]}`:'keadaan awal';q('#sb').innerHTML=batangS(s);setHolo(s)};const go=()=>{clearInterval(tmr);k=0;gb();tmr=setInterval(()=>{if(k>=ops.length){clearInterval(tmr);return}k++;gb()},1100)};q('#s0').onclick=()=>{clearInterval(tmr);k=Math.max(0,k-1);gb()};q('#s1').onclick=()=>{clearInterval(tmr);k=Math.min(ops.length,k+1);gb()};q('#sp').onclick=go;calm?(k=ops.length,gb()):go()}
+ if(t==='putar'){e.innerHTML=sl('wt','θ',0,PI,PI/24,PI/3)+sl('wf','φ',-PI,PI,PI/12,0)+'<p class="mono" id="ps_"></p><div id="sb"></div>'+legFasa;const gb=()=>{const T=+q('#wt').value,F=+q('#wf').value,s=jalan(1,[{g:'RY',q:[0],a:T},{g:'P',q:[0],a:F}]);q('#wto').textContent=spi(T);q('#wfo').textContent=spi(F);q('#ps_').textContent=`|ψ⟩ = ${km(s.re[0],2)}|0⟩ + (${km(s.re[1]+0,2)} ${s.im[1]<-1e-9?'−':'+'} ${km(Math.abs(s.im[1]),2)}i)|1⟩`;q('#sb').innerHTML=batangS(s);setHolo(s)};q('#wt').oninput=q('#wf').oninput=gb;gb()}
+ if(t==='ukur'){const n=a[0],ops=urai(a[1]),cols=pak(ops,n),s=jalan(n,ops),p=peluang(s);let c=p.map(()=>0),N=0;e.innerHTML=`<div class="kt">${gbr(n,ops,cols)}</div><div class="ct"><button data-n="1">Ukur 1×</button><button data-n="100">100×</button><button data-n="1000">1.000×</button><span></span></div><div id="sb"></div>`;const gb=()=>{q('.ct span').textContent=N+' shots';q('#sb').innerHTML=batang(c.map(x=>N?x/N:0),i=>ket(i,n),{max:1,val:v=>v?pct(v):''})};q('.ct').onclick=v=>{const b=v.target.closest('button');if(!b)return;const m=+b.dataset.n,d=cacah(p,m);c=c.map((x,i)=>x+d[i]);N+=m;gb();if(m===1){const z=nol(n);z.re[0]=0;z.re[d.indexOf(1)]=1;setHolo(z);setTimeout(()=>mode==='code'&&e.isConnected&&setHolo(s),1100)}};gb();setHolo(s)}
+ if(t==='interf'){e.innerHTML=`<div class="kt"></div>`+sl('wf','Fase φ',0,2*PI,PI/24,PI/3)+'<div id="sb"></div>';const gb=()=>{const F=+q('#wf').value,ops=[{g:'H',q:[0]},{g:'P',q:[0],a:F},{g:'H',q:[0]}],c=pak(ops,1),P=plot(460,190,{x1:2*PI,yt:[0,.5,1],xl:'φ (rad)',yl:'P(0)',xt:[0,PI/2,PI,3*PI/2,2*PI]}),s=jalan(1,ops);q('#wfo').textContent=spi(F);q('.kt').innerHTML=gbr(1,ops,c);q('#sb').innerHTML=P.svg(`<path d="${garis(x=>Math.cos(x/2)**2,0,2*PI,P)}" fill="none" stroke="#1f55d6" stroke-width="2"/><circle cx="${P.X(F)}" cy="${P.Y(peluang(s)[0])}" r="7" fill="#d93517"/>`);setHolo(s)};q('#wf').oninput=gb;gb()}
+ if(t==='grover'){const[n,tg]=a,N=1<<n;let A,k,st;e.innerHTML='<div id="sb"></div><div class="ct"><button id="s1">Langkah berikutnya</button><button id="s0">Ulang</button><span></span></div>';const gb=m=>{const r=A.reduce((x,y)=>x+y)/N,w=Math.min(56,460/N),Y=v=>80-v*66;q('#sb').innerHTML=`<svg class="pl" viewBox="0 0 ${N*w+10} 172">${A.map((v,i)=>`<rect x="${5+i*w+w*.15}" y="${Math.min(Y(0),Y(v))}" width="${w*.7}" height="${Math.abs(v)*66}" fill="${i===tg?'#d93517':'#1f55d6'}"/><text x="${5+i*w+w/2}" y="164" text-anchor="middle" style="font-size:${N>8?10:13}px">${ket(i,n)}</text>`).join('')}<path d="M4 80H${N*w+6}" stroke="#14181f"/><path d="M4 ${Y(r)}H${N*w+6}" stroke="#0f7a55" stroke-width="2" stroke-dasharray="6 4"/></svg>`;q('.ct span').textContent=`${m}. P = ${pct(A[tg]**2)}`;const s=nol(n);A.forEach((v,i)=>s.re[i]=v);setHolo(s)},ul=()=>{A=Array(N).fill(1/Math.sqrt(N));k=0;st=0;gb('Superposisi seragam')};q('#s0').onclick=ul;q('#s1').onclick=()=>{if(!st){A[tg]*=-1;st=1;gb('Orakel: tanda dibalik')}else{const r=A.reduce((x,y)=>x+y)/N;A=A.map(v=>2*r-v);st=0;k++;gb(`Difuser, iterasi ${k}`)}};ul()}
+ if(t==='periode'){const[x,N]=a,r=periodeN(x,N),L=[...Array(Math.min(20,r*3+2))].map((_,i)=>powm(x,i,N)),m=Math.max(...L);e.innerHTML=`<p class="mono">f(x) = ${x}ˣ mod ${N}</p><svg class="pl" viewBox="0 0 ${L.length*26+10} 150">${L.map((v,i)=>`<rect x="${8+i*26}" y="${118-v/m*96}" width="18" height="${v/m*96}" fill="${i%r===0?'#d93517':'#1f55d6'}"/><text x="${17+i*26}" y="${112-v/m*96}" text-anchor="middle" style="font-size:12px">${v}</text><text x="${17+i*26}" y="135" text-anchor="middle" style="font-size:12px">${i}</text>`).join('')}</svg><p>Nilai 1 muncul lagi setiap <b>${r}</b> langkah: r = ${r}.</p>`;setHolo(0)}
+ if(t==='tumbuh'){e.innerHTML=sl('wn','Qubit n',1,60,1,10)+'<p id="ps_"></p>';const gb=()=>{const n=+q('#wn').value,b=2**n*16,U=['byte','kB','MB','GB','TB','PB','EB','ZB'],k=Math.min(7,Math.floor(Math.log(b)/Math.log(1000)));q('#wno').textContent=n;q('#ps_').innerHTML=`2<sup>${n}</sup> = <b>${(2**n).toLocaleString('id-ID',{maximumSignificantDigits:15})}</b> amplitudo. Menyimpannya perlu sekitar <b>${(b/1000**k).toLocaleString('id-ID',{maximumFractionDigits:1})} ${U[k]}</b> (16 byte tiap amplitudo). ${n<30?'Laptop masih sanggup.':n<48?'Ini sudah wilayah superkomputer.':'Melampaui memori superkomputer mana pun saat ini.'}`};q('#wn').oninput=gb;gb();setHolo(jalan(3,urai('H0 H1 H2')))}
+ if(t==='luruh'){e.innerHTML=sl('w1','T₁ (µs)',20,300,5,120)+sl('w2','T₂ (µs)',10,300,5,80)+'<div id="sb"></div>';const gb=()=>{const a=+q('#w1').value,b=Math.min(2*a,+q('#w2').value),P=plot(460,200,{x1:300,xt:[0,100,200,300],yt:[0,.5,1],xl:'waktu (µs)',yl:'tersisa'});q('#w1o').textContent=a;q('#w2o').textContent=b;q('#sb').innerHTML=P.svg(`<path d="${garis(x=>Math.exp(-x/a),0,300,P)}" fill="none" stroke="#1f55d6" stroke-width="2.5"/><path d="${garis(x=>Math.exp(-x/b),0,300,P)}" fill="none" stroke="#d93517" stroke-width="2.5"/><text x="${P.X(190)}" y="${P.Y(.9)}" fill="#1f55d6">populasi |1⟩, e^(−t/T₁)</text><text x="${P.X(190)}" y="${P.Y(.78)}" fill="#d93517">koherensi, e^(−t/T₂)</text>`)+'<p>T₂ dibatasi paling besar 2T₁.</p>'};q('#w1').oninput=q('#w2').oninput=gb;gb();setHolo(jalan(1,urai('H0')))}
+ if(t==='kode'){e.innerHTML=sl('wp','Galat fisik p',.01,.6,.01,.1)+'<div id="sb"></div>';const gb=()=>{const p=+q('#wp').value,P=plot(460,210,{x1:.6,xt:[0,.1,.2,.3,.4,.5,.6],yt:[0,.25,.5,.75,1],xl:'galat fisik p',yl:'galat logis'}),C=['#8a918c','#1f55d6','#0f7a55','#d93517'];q('#wpo').textContent=pct(p);q('#sb').innerHTML=P.svg([1,3,7,15].map((d,i)=>`<path d="${garis(x=>logis(x,d),0,.6,P)}" fill="none" stroke="${C[i]}" stroke-width="2.5"/><circle cx="${P.X(p)}" cy="${P.Y(logis(p,d))}" r="5" fill="${C[i]}"/><text x="${P.X(.03)}" y="${P.Y(.95-i*.1)}" fill="${C[i]}">d = ${d}: ${pct(logis(p,d))}</text>`).join(''))+'<p>Kode pengulangan dengan pengukuran sempurna. Ambangnya 50%. Kode praktis jauh lebih ketat.</p>'};q('#wp').oninput=gb;gb();setHolo(jalan(3,urai('RY0(pi/3) CX01 CX02')))}
+ if(t==='energi'){let x=1.1,L=[];const r=H2[6],gr=0;e.innerHTML='<div id="sb"></div><div class="ct"><button id="s1">Satu langkah optimasi</button><button id="s0">Ulang</button><span></span></div>';const gb=()=>{const P=plot(460,200,{x0:-1.6,x1:1.6,y0:-1.2,y1:0,xt:[-1.5,-.75,0,.75,1.5],yt:[-1.2,-.8,-.4,0],xl:'parameter θ',yl:'energi (Ha)'});q('#sb').innerHTML=P.svg(`<path d="${garis(t=>Math.min(0,eH2(r,t)),-1.6,1.6,P)}" fill="none" stroke="#1f55d6" stroke-width="2.5"/>${L.map(t=>`<circle cx="${P.X(t)}" cy="${P.Y(Math.min(0,eH2(r,t)))}" r="4" fill="#9fb0d6"/>`).join('')}<circle cx="${P.X(x)}" cy="${P.Y(Math.min(0,eH2(r,x)))}" r="7" fill="#d93517"/>`);q('.ct span').textContent=`θ = ${km(x,2)}, E = ${km(eH2(r,x),4)} Ha`;setHolo(jalan(2,[{g:'X',q:[1]},{g:'RY',q:[0],a:x},{g:'CX',q:[0,1]}]))};q('#s1').onclick=()=>{L.push(x);x-=.55*(eH2(r,x+PI/2)-eH2(r,x-PI/2))/2;gb()};q('#s0').onclick=()=>{x=1.1;L=[];gb()};gb()}}
+/* ----- lab: papan rangkaian ----- */
+function lab(b){const i=pg.i,k=pg.k,L=LAB[i][k],id=i+'-'+k,n=L.n,pre=urai(L.pre),mid=urai(L.mid),post=urai(L.post),c0=pak(pre,n),F1=mid.length?4:Math.max(5,Math.min(9,L.max+1)),cm=c0+F1,F2=mid.length?3:0;mid.forEach(o=>o.c=cm);const c2=cm+(mid.length?1+F2:0),cols=pak(post,n,c2),zona=[[c0,cm],...(mid.length?[[cm+1,c2]]:[])],kunci=[...pre,...mid,...post],bebas=c=>zona.some(z=>c>=z[0]&&c<z[1]);
+  const tgS=jalan(n,L.penuh);let U=[],hist=[],pil=null,pet=0;try{U=(S.c[id]||[]).filter(o=>GT[o.g]&&L.pal.includes(o.g)&&bebas(o.c)&&o.q.every(q=>q<n))}catch(e){}
+  b.innerHTML=`<h3>${L.j}</h3><p>${L.t} <span class="mono">Maksimal ${L.max} gerbang.</span></p><div id="pa">${L.pal.map(g=>`<button data-g="${g}" title="${GT[g].nama}">${GT[g].s||g}</button>`).join('')}</div><div id="kn"></div><div id="ed" hidden></div><p id="ps"></p><div class="bt"><button class="b1" id="cek">Uji rangkaian</button><button id="pj">Petunjuk</button><button id="un">Urungkan</button><button id="re">Kosongkan</button><button id="py">Kode Qiskit</button></div><div id="kt"></div><div class="wg"><div id="sb"></div>${legFasa}<p style="font-size:15px;margin:2px 0 0">${L.cek==='S'||L.cek==='P'?'Garis putus-putus adalah peluang target.':L.cek==='U'?'Yang dinilai adalah matriks seluruh rangkaian, bukan hanya hasil dari |0…0⟩.':`Yang dinilai adalah keadaan ${L.q.map(q=>'q'+q).join(' dan ')}.`}</p></div>`;
+  const el=$('#kn'),semua=()=>[...kunci,...U.map((o,u)=>({...o,u}))].sort((a,z)=>a.c-z.c),rt=o=>[Math.min(...o.q),Math.max(...o.q)],tabrak=(o,kec)=>U.some((x,j)=>j!==kec&&x.c===o.c&&rt(x)[0]<=rt(o)[1]&&rt(o)[0]<=rt(x)[1]);
+  const gb=()=>{const A=semua(),s=jalan(n,A),sx=el.scrollLeft;el.innerHTML=gbr(n,A,cols,{zona,sel:LK.sel==null?undefined:A.findIndex(o=>o.u===LK.sel)});el.scrollLeft=sx;$('#sb').innerHTML=batangS(s,{tg:L.cek==='S'||L.cek==='P'?tgS:null});setHolo(s);$('#ps').textContent=pil?`${GT[pil].nama}. Ketuk kotak di area biru untuk menaruhnya.`:`${U.length} dari ${L.max} gerbang. Pilih atau seret gerbang ke area biru.`;$('#un').disabled=!hist.length;S.c[id]=U;edit()};
+  const snap=()=>{hist.push(JSON.stringify(U));if(hist.length>50)hist.shift()};
+  const taruh=(g,r,c,lama)=>{if(!bebas(c)){const z=zona.find(z=>c<z[1])||zona[zona.length-1];c=clamp(c,z[0],z[1]-1)}const m=GT[g].nq;let q;if(lama){const d=r-lama.q[0];q=lama.q.map(x=>x+d);if(q.some(x=>x<0||x>=n))q=lama.q}else{q=[r];for(let x=1;q.length<m;x++){const y=r+x<n?r+x:n-1-x;q.push([...Array(n).keys()].find(z=>!q.includes(z)&&z===y)??[...Array(n).keys()].find(z=>!q.includes(z)))}}const o={g,q,c,...(GT[g].ang?{a:lama?.a??PI/2}:{})};let w=0;while(tabrak(o)&&w++<20){o.c++;if(!bebas(o.c)){const z=zona.findIndex(z=>o.c<=z[1]);o.c=zona[z]?[...Array(zona[z][1]-zona[z][0])].map((_,x)=>zona[z][0]+x).find(x=>!tabrak({...o,c:x}))??-1:-1;break}}if(o.c<0){toast('Kolom penuh. Hapus atau geser gerbang lain.');return null}return o};
+  LK={sel:null,hapus(){if(LK.sel==null)return;snap();U.splice(LK.sel,1);LK.sel=null;sfx('hps');gb()}};
+  const edit=()=>{const e=$('#ed'),o=LK.sel!=null&&U[LK.sel];e.hidden=!o;if(!o)return;const G=GT[o.g],nm=o.g==='SWAP'||o.g==='RZZ'||o.g==='CZ'||o.g==='CCZ'?o.q.map((_,j)=>'Qubit '+(j+1)):o.q.map((_,j)=>j===o.q.length-1?'Target':'Kontrol'+(o.q.length>2?' '+(j+1):''));e.innerHTML=`<div class="sg"><b>${G.nama}</b><button id="dl" style="margin-left:auto">Hapus</button></div>${o.q.length>1?o.q.map((q,j)=>`<div class="sg"><span style="min-width:84px">${nm[j]}</span>${[...Array(n)].map((_,r)=>`<button data-j="${j}" data-r="${r}" class="${q===r?'on':''}">q${r}</button>`).join('')}</div>`).join(''):''}${G.ang?sl('sd','Sudut',-PI,PI,PI/24,o.a):''}`;
+   $('#dl').onclick=LK.hapus;e.querySelectorAll('[data-j]').forEach(x=>x.onclick=()=>{const j=+x.dataset.j,r=+x.dataset.r,q=[...o.q],z=q.indexOf(r);if(z>=0)q[z]=q[j];q[j]=r;const v={...o,q};if(tabrak(v,LK.sel)){toast('Bertabrakan dengan gerbang lain di kolom ini.');return}snap();U[LK.sel]=v;gb()});
+   const d=$('#sd');if(d){$('#sdo').textContent=spi(o.a);let sn=0;d.oninput=()=>{if(!sn){snap();sn=1}U[LK.sel].a=Math.round(+d.value/(PI/24))*PI/24;$('#sdo').textContent=spi(U[LK.sel].a);const A=semua(),s=jalan(n,A);el.innerHTML=gbr(n,A,cols,{zona,sel:A.findIndex(x=>x.u===LK.sel)});$('#sb').innerHTML=batangS(s,{tg:L.cek==='S'||L.cek==='P'?tgS:null});setHolo(s)};d.onchange=()=>save()}};
+  const sel=m=>{const r=rc(el.querySelector('svg')),x=(m.x-r.left)/r.width*(LX+cols*CW+10),y=(m.y-r.top)/r.height*n*RH;return{c:Math.floor((x-LX)/CW),r:Math.floor(y/RH),di:x>LX-20&&y>-20&&y<n*RH+20&&x<LX+cols*CW+30}};
+  // seret dari palet atau pindahkan gerbang
+  let dg=null;const turun=(e,g,u)=>{if(e.button>0||dg)return;const m=PX(e);dg={id:e.pointerId,g,u,x:m.x,y:m.y,gh:null}};
+  $('#pa').onpointerdown=e=>{const t=e.target.closest('button');if(t)turun(e,t.dataset.g)};el.onpointerdown=e=>{const t=e.target.closest('[data-u]');if(t)turun(e,U[+t.dataset.u].g,+t.dataset.u);else turun(e,null)};
+  const ger=e=>{if(!dg||e.pointerId!==dg.id)return;const m=PX(e);if(!dg.g)return;if(!dg.gh){if(Math.hypot(m.x-dg.x,m.y-dg.y)<7)return;dg.gh=document.createElement('div');dg.gh.className='ghost';dg.gh.textContent=GT[dg.g].s||dg.g;document.body.append(dg.gh)}dg.gh.style.transform=`translate(${m.x-22}px,${m.y-22}px)`;e.preventDefault()};
+  const naik=(e,batal)=>{if(!dg||e.pointerId!==dg.id)return;const d=dg,m=PX(e);dg=null;if(d.gh){d.gh.remove();pet=performance.now();if(batal)return;const p=sel(m);if(!p.di){if(d.u!==undefined){LK.sel=d.u;LK.hapus()}return}const lama=d.u!==undefined?U[d.u]:null,sv=JSON.stringify(U);if(lama)U.splice(d.u,1);const o=taruh(d.g,clamp(p.r,0,n-1),p.c,lama);if(!o){U=JSON.parse(sv);gb();return}hist.push(sv);U.push(o);LK.sel=GT[d.g].nq>1||GT[d.g].ang?U.length-1:null;pil=null;tdk();sfx('pas');gb();return}
+   if(batal||Math.hypot(m.x-d.x,m.y-d.y)>9)return;if(d.u!==undefined){LK.sel=LK.sel===d.u?null:d.u;pil=null;tdk();gb();return}if(d.g){pil=pil===d.g?null:d.g;LK.sel=null;tdk();gb();return}if(pil){const p=sel(m);if(!p.di)return;const o=taruh(pil,clamp(p.r,0,n-1),p.c);if(o){snap();U.push(o);if(GT[pil].nq>1||GT[pil].ang){LK.sel=U.length-1;pil=null;tdk()}else LK.sel=null;sfx('pas')}gb()}else if(LK.sel!=null){LK.sel=null;gb()}};
+  const tdk=()=>$$('#pa button').forEach(x=>x.classList.toggle('on',x.dataset.g===pil));LK.ger=ger;LK.naik=naik;$('#pa').onclick=e=>{if(e.detail===0){const t=e.target.closest('button');if(t){const z=zona[0],o=taruh(t.dataset.g,0,z[0]);if(o){snap();U.push(o);LK.sel=U.length-1;gb()}}}};
+  $('#pj').onclick=()=>$('#kt').innerHTML=`<div class="kt_">${L.h}</div>`;$('#un').onclick=()=>{U=JSON.parse(hist.pop());LK.sel=null;gb()};$('#re').onclick=()=>{if(U.length){snap();U=[];LK.sel=null;gb();$('#kt').innerHTML=''}};$('#py').onclick=()=>kode(L.j,qiskit(n,semua()));
+  $('#cek').onclick=()=>{const f=cocok(L,semua()),y=f>.9995;if(y&&U.length<=L.max){sfx('ok');catat(S.l,id);$('#kt').innerHTML=`<div class="kt_"><b>Cocok.</b> ${U.length} gerbang${U.length<count(L)?', lebih hemat dari solusi acuan':''}.</div>${tblLanjut()}`;pasangLanjut();$('#lj').scrollIntoView({block:'nearest'})}else{sfx('no');$('#kt').innerHTML=`<div class="kt_ no">${y?`Keadaannya cocok, tetapi memakai ${U.length} gerbang. Batasnya ${L.max}.`:`Kecocokan ${pct(f)}. Bandingkan batang peluang, warna fase, dan panah Bloch dengan target.`}</div>`}};
+  LK.uji=s=>{U=s;gb()};gb();if(S.l[id]){$('#kt').innerHTML=tblLanjut();pasangLanjut()}}
+const count=L=>L.S.reduce((a,s)=>a+urai(s).length,0);
+addEventListener('pointermove',e=>LK?.ger?.(e),{passive:false});addEventListener('pointerup',e=>LK?.naik?.(e));addEventListener('pointercancel',e=>LK?.naik?.(e,1));
+/* ----- aplikasi ----- */
+function apl(b){const k=aps(pg.i)[pg.k],A=APP[k],sd=new Set(S.a[k]?A.tg.map((_,i)=>i):S['t_'+k]||[]);b.innerHTML=`<h3>${A.j}</h3><p>${A.t}</p><ul class="tg">${A.tg.map((t,i)=>`<li data-i="${i}" class="${sd.has(i)?'ok':''}"><span>${t}</span></li>`).join('')}</ul><div class="wg" id="ap_">${A.html}</div><div class="bt"><button id="py">Lihat kode Python</button></div><div id="kt"></div>`;setHolo(0);
+  const sel=()=>{if(sd.size===A.tg.length){$('#kt').innerHTML='<div class="kt_"><b>Aplikasi berhasil.</b> Buka kode Python-nya dan jalankan di komputermu.</div>'+tblLanjut();pasangLanjut()}};A.mulai($('#ap_'),i=>{if(sd.has(i))return;sd.add(i);b.querySelector(`[data-i="${i}"]`).classList.add('ok');S['t_'+k]=[...sd];save();sfx('ok');if(sd.size===A.tg.length){catat(S.a,k);sel()}});$('#py').onclick=()=>kode(A.j,A.py());sel()}
+/* ----- jendela ----- */
+function buka(j,h){$('#mj').textContent=j;$('#mi').innerHTML=h;$('#mi').onclick=null;$('#mo').classList.add('show');$('#mi').scrollTop=0;for(const k in K)K[k]=0}const tutup=()=>$('#mo').classList.remove('show');$('#mx').onclick=tutup;$('#mo').onclick=e=>{if(e.target===$('#mo'))tutup()};
+let tt;function toast(s,d=3600){const e=$('#toast');e.textContent=s;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),d)}
+function kode(j,t){buka(j,`<p>Jalankan dengan <span class="mono">pip install qiskit scipy</span>, lalu simpan sebagai berkas .py.</p><pre tabindex="0">${esc(t)}</pre><div class="bt"><button class="b1" id="sa">Salin kode</button></div>`);$('#sa').onclick=async()=>{try{await navigator.clipboard.writeText(t);$('#sa').textContent='Tersalin'}catch(e){const r=document.createRange();r.selectNodeContents($('#mi pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#sa').textContent='Teks dipilih, salin manual'}}}
+const WR=['#cfe0f4','#eda35f','#d98c92','#2a7fa0','#e0761c','#8c8a3c','#c9d3b4','#7d838d','#3c5a94'];
+function peta(){const n=berikut();buka('Peta perjalanan',`<div class="pt">${PL.map((p,i)=>`<button data-p="${i}" class="${i===n?'nx':''}"><i style="background:radial-gradient(circle at 30% 30%,${WR[i]},#10141c 130%)"></i><b>${i+1}. ${p.n}</b><em>${lengkap(i)?'Modul ✓':`${hit(S.m,i)+hit(S.l,i)+aps(i).filter(k=>S.a[k]).length}/${4+nl(i)+aps(i).length}`}</em><small>${p.s}</small></button>`).join('')}<button data-p="9" class="${n===9?'nx':''}"><i style="background:#d93517"></i><b>Pangkalan</b><em>${S.nu?S.uji+'/100':''}</em><small>Ujian akhir, 15 soal</small></button></div><p style="margin-top:10px">Semua planet bisa dikunjungi kapan saja. Urutan di atas disarankan bagi yang baru mulai.</p>`);$('#mi').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;tutup();if(mode==='code')keluar();otomatis(+b.dataset.p)}}
+function logM(){const m=maju();buka('Log misi',`<p>Pangkat <b>${PKT()}</b>. ${modul()} dari 9 modul terpasang.</p><div class="pg"><u style="width:${m/TOT*100}%"></u></div><dl><dt>${Object.keys(S.m).length}/36</dt><dd>materi selesai</dd><dt>${Object.keys(S.l).length}/${LAB.flat().length}</dt><dd>misi lab</dd><dt>${Object.keys(S.a).length}/10</dt><dd>aplikasi</dd><dt>${S.nu?S.uji:'–'}</dt><dd>nilai ujian terbaik${S.nu?` dari ${S.nu} kali`:''}</dd></dl><h3>Suar sejarah (${S.su.length}/${SUAR.length})</h3>${S.su.length?[...S.su].sort((a,b)=>a-b).map(i=>`<div class="su"><b>${SUAR[i][0]}</b><span>${SUAR[i][1]}</span></div>`).join(''):'<p>Cari cahaya kuning di antara planet-planet.</p>'}`)}
+let arm=0;function menu(){buka('Menu',`<label class="ck"><input type="checkbox" id="c1" ${S.mus?'checked':''}> Musik</label><label class="ck"><input type="checkbox" id="c2" ${S.snd?'checked':''}> Efek suara</label><h3>Kendali kapal</h3><dl>${(touch()?[['Kiri layar','Geser jempol untuk mengemudi'],['Dorong','Tahan untuk melaju'],['Autopilot','Terbang ke tujuan berikutnya']]:[['W / S','Maju, mundur'],['A D, panah','Belok dan naik-turun'],['Seret mouse','Mengemudi'],['Shift atau spasi','Melaju kencang'],['F','Autopilot'],['E','Mengorbit planet'],['M','Peta']]).map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join('')}</dl><h3>Urutan qubit</h3><p>Di game ini q0 adalah kawat teratas dan angka <b>paling kiri</b>, seperti di buku teks. Qiskit menulis q0 di <b>paling kanan</b>. Kode yang diekspor sudah membaliknya.</p><h3>Menjalankan di komputer kuantum nyata</h3><p>IBM Quantum menyediakan akses gratis terbatas lewat Open Plan. Setelah membuat akun dan menyimpan token, ganti bagian sampler dengan:</p><pre tabindex="0">${esc(`from qiskit.transpiler import generate_preset_pass_manager
+from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
+
+service = QiskitRuntimeService()
+backend = service.least_busy(operational=True, simulator=False)
+pm = generate_preset_pass_manager(backend=backend, optimization_level=1)
+job = SamplerV2(mode=backend).run([pm.run(qc)], shots=1000)
+print(job.result()[0].data.meas.get_counts())`)}</pre><h3>Kemajuan</h3><p>${bisa?'Tersimpan otomatis di perangkat ini.':'Browser ini tidak mengizinkan penyimpanan.'}</p><button id="rs">${arm?'Tekan lagi untuk menghapus semuanya':'Hapus kemajuan'}</button>`);$('#c1').onchange=$('#c2').onchange=()=>{S.mus=$('#c1').checked?1:0;S.snd=$('#c2').checked?1:0;vol();save()};$('#rs').onclick=()=>{if(!arm){arm=1;$('#rs').textContent='Tekan lagi untuk menghapus semuanya';return}arm=0;S={...DEF,m:{},l:{},c:{},a:{},su:[],snd:S.snd,mus:S.mus,seen:1};save();sua.forEach(g=>g.visible=true);modulUI();hudT();tutup()}}
+/* ----- ujian akhir ----- */
+function soalSim(){const G=['H','X','Z','S','T'],nl=[[0,'0'],[1,'1'],[.5,'1/2'],[(2+Math.SQRT2)/4,'≈ 0,85'],[(2-Math.SQRT2)/4,'≈ 0,15']];let u,p;do{u=['H',...Array(1+acak(3)).fill(0).map(()=>G[acak(5)]),'H'];p=peluang(jalan(1,u.map(g=>({g,q:[0]}))))[0]}while(!nl.some(x=>Math.abs(x[0]-p)<1e-6)||u.join('').match(/HH/));const b=nl.find(x=>Math.abs(x[0]-p)<1e-6)[1];return[-1,`Dari |0⟩ dijalankan ${u.join(' → ')}. Berapa P(0)?`,[b,...nl.map(x=>x[1]).filter(x=>x!==b).sort(()=>Math.random()-.5).slice(0,3)]]}
+function ujian(){const ac=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=acak(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};if(maju()<20&&!S.nu){buka('Pangkalan',`<p>Ujian akhir berisi 15 soal dari sembilan planet. Kamu baru menyelesaikan ${maju()} dari ${TOT} bagian, jadi sebaiknya jelajahi beberapa planet dulu.</p><div class="bt"><button class="b1" id="lg">Ke planet berikutnya</button><button id="tt">Tetap ujian</button></div>`);$('#lg').onclick=()=>{tutup();otomatis()};$('#tt').onclick=mulai;return}mulai();
+  function mulai(){const Q=[...[...Array(9).keys()].map(p=>ac(UJ.filter(u=>u[0]===p))[0])],s=ac(UJ.filter(u=>!Q.includes(u))).slice(0,3),L=ac([...Q,...s,soalSim(),soalSim(),soalSim()]),J=[];const t=()=>{const k=J.length;if(k===L.length){const b=J.filter(x=>x).length,v=Math.round(b/15*100);S.nu++;S.uji=Math.max(S.uji,v);save();hudT();sfx(v>=70?'mod':'ok');const sl_=L.map((q,i)=>[q,J[i]]).filter(x=>!x[1]);buka(`Nilai ${v}`,`<p>${b} dari 15 benar. ${v>=85?'Penguasaan sangat baik.':v>=70?'Lulus.':'Belum lulus. Batasnya 70.'}</p>${sl_.length?'<h3>Perlu dipelajari lagi</h3>'+sl_.map(([q])=>`<p>${q[1]}<br>Jawaban: <b>${q[2][0]}</b>${q[0]>=0?` (${PL[q[0]].n})`:''}</p>`).join(''):''}<div class="bt"><button id="ul">Ujian lagi</button></div>`);$('#ul').onclick=mulai;return}const q=L[k],o=ac([0,1,2,3]);buka(`Ujian akhir ${k+1}/15`,`<div class="pg"><u style="width:${k/15*100}%"></u></div><p><b>${q[1]}</b></p><div class="op">${o.map(x=>`<button data-o="${x}">${q[2][x]}</button>`).join('')}</div>`);$('#mi').onclick=e=>{const b=e.target.closest('[data-o]');if(b){J.push(b.dataset.o==='0');t()}}};t()}}
+/* ----- tampilan terbang ----- */
+const lbl=[...PL.map((p,i)=>[POS[i],p.n,i]),[BASE,'Pangkalan',9]].map(([p,n,i])=>{const d=document.createElement('div');d.innerHTML=`<b>${n}</b><span></span>`;$('#lb').append(d);return{p,d,i,s:d.querySelector('span')}});
+function hudT(){const n=berikut();$('#tj b').textContent=n===9?'Pangkalan':PL[n].n;if(maju()||S.nu)$('#go').textContent='Lanjutkan misi'}
+$('#tj').onclick=()=>{const n=berikut();hadap(n===9?BASE:POS[n])};$('#ap').onclick=()=>otomatis();$('#bp').onclick=peta;$('#bl').onclick=logM;$('#bm').onclick=()=>{arm=0;menu()};$('#dk button').onclick=()=>dekat>=0&&merapat(dekat);$('#kePal').onclick=()=>location.href='../';
+const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,el0=document.documentElement,rq=el0.requestFullscreen||el0.webkitRequestFullscreen;async function full(on){try{if(on){await rq.call(el0,{navigationUI:'hide'});if(touch())await screen.orientation?.lock?.('landscape')}else await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}$$('.fs').forEach(b=>{b.hidden=!rq||!(document.fullscreenEnabled??document.webkitFullscreenEnabled);b.onclick=()=>full(!fsOn())});
+$('#go').onclick=()=>{audio();if(touch()&&!$('.fs').hidden&&!fsOn())full(true);setMode('ruang');hudT();if(!S.seen){S.seen=1;save();setTimeout(()=>toast(touch()?'Tekan Autopilot untuk terbang ke Blocha, atau kemudikan sendiri dengan jempol kiri.':'Tekan F untuk autopilot ke Blocha, atau kemudikan sendiri dengan W dan mouse.',6500),900)}};
+/* ----- kamera dan putaran utama ----- */
+function size(){W=cv.parentNode.clientWidth;HH=cv.parentNode.clientHeight;R.setSize(W,HH,false);cam.aspect=W/HH}const rs=new ResizeObserver(()=>{size();if(last)R.render(sc,cam)});rs.observe(cv.parentNode);size();
+const mau=new V3(),lihat=new V3(),dq=new THREE.Quaternion(),mt=new THREE.Matrix4(),UP=new V3(0,1,0),v1=new V3(),E0=new THREE.Euler(0,0,0,'YXZ');let fov=60;
+function kamera(dt){let fr=[0,0,W,HH],f=60;if(mode==='title'){const p=POS[6],a=Math.atan2(-p.z,-p.x)+.95+(calm?0:Math.sin(time*.05)*.35);mau.set(p.x+Math.cos(a)*78,p.y+20,p.z+Math.sin(a)*78);lihat.set(p.x,p.y-2,p.z);fr=[W*.42,0,W*.58,HH]}
+  else if(mode==='code'){const r=rc($('#ms'));fr=r.width>W*.9?[0,0,W,r.top]:[0,0,r.left,HH];const p=POS[pg.i],R_=UKUR[pg.i],s=p.clone().negate().setY(0).normalize(),d=s.applyAxisAngle(UP,.95);mau.copy(p).addScaledVector(d,R_*3.1);mau.y+=R_*.7;lihat.copy(p);lihat.y+=R_*1.15;f=55}
+  else{E0.set(me.pit,me.yaw,0);dq.setFromEuler(E0);mau.set(0,2.6,10.5+Math.min(4,me.v*.014)).applyQuaternion(dq).add(me.p);lihat.set(0,1.2,-12).applyQuaternion(dq).add(me.p);f=60+Math.min(34,me.v*.13)}
+  mt.lookAt(mau,lihat,UP);dq.setFromRotationMatrix(mt);if(trans){trans.t+=dt/(calm?.01:1.3);const k=ease(Math.min(1,trans.t));cam.position.lerpVectors(trans.p,mau,k);cam.quaternion.slerpQuaternions(trans.q,dq,k);if(trans.t>=1)trans=null}else if(mode==='ruang'){const k=1-Math.exp(-dt*(warp?14:9));cam.position.lerp(mau,k);cam.quaternion.slerp(dq,k);if(cam.position.distanceTo(mau)>30)cam.position.copy(mau)}else{cam.position.copy(mau);cam.quaternion.copy(dq)}
+  fov=lerp(fov,f,1-Math.exp(-dt*3));cam.fov=fov;const k=1-Math.exp(-dt*6);ox=lerp(ox,W/2-(fr[0]+fr[2]/2),k);oy=lerp(oy,HH/2-(fr[1]+fr[3]/2),k);cam.setViewOffset(W,HH,ox,oy,W,HH);return fr}
+function frame(ms){requestAnimationFrame(frame);const raw=(ms-last)/1000;last=ms;const dt=clamp(raw,0,.05);time+=dt;
+  frames++;if(raw>.034&&raw<.3)slow++;if(frames%120===0){if(slow>70&&pr>.7){pr=Math.max(.7,pr*.75);R.setPixelRatio(pr);size()}slow=0}
+  if(mode==='ruang'&&!modal())terbang(dt);if(mode==='code'){const p=POS[pg.i],r=UKUR[pg.i]*1.9,a=time*.12;kp.position.set(p.x+Math.cos(a)*r,p.y+r*.25,p.z+Math.sin(a)*r);kp.lookAt(p.x+Math.cos(a-.1)*r,p.y+r*.25,p.z+Math.sin(a-.1)*r)}else if(mode==='title'){kp.position.copy(me.p)}
+  kp.userData.api.forEach(s=>s.scale.setScalar(.9+Math.min(3.4,me.v*.022)+Math.sin(time*40)*.07));if(en){en.gain.setTargetAtTime(mode==='ruang'?Math.min(.5,me.v*.004):0,AC.currentTime,.1);enF.frequency.setTargetAtTime(80+me.v*3,AC.currentTime,.1)}
+  const s0=new V3();PN.forEach((q,i)=>{q.m.rotation.y=time*.03*(i%2?1:-1);q.m.material.uniforms.t.value=time;q.X.forEach((x,j)=>{if(x.material.uniforms)x.material.uniforms.t.value=time;else x.rotation.y=time*.03});if(q.g.userData.kem){const k=q.g.userData.kem;k.position.set(Math.cos(time*.12)*q.r*2.6,Math.sin(time*.12)*q.r*.5,Math.sin(time*.12)*q.r*2.6)}});sc.getObjectByName('surya').material.uniforms.t.value=time;sts.rotation.z=time*.08;sua.forEach((g,i)=>{g.rotation.y=time+i;g.children[1].scale.setScalar(1+Math.sin(time*3+i)*.25)});
+  const fr=kamera(dt);sky.position.copy(cam.position);bt.position.copy(cam.position);mat.position.copy(kp.position).multiplyScalar(.5);mat.target.position.copy(kp.position);
+  {const on=mode==='ruang';debu.visible=on;if(on){debu.position.copy(cam.position);debu.quaternion.copy(cam.quaternion);const l=.05+me.v*(warp?.16:.05);dbD.forEach((d,i)=>{d[2]+=me.v*dt*(warp?1.5:1);if(d[2]>30)d[2]-=250;const o=i*6;dbP[o]=dbP[o+3]=d[0];dbP[o+1]=dbP[o+4]=d[1];dbP[o+2]=d[2];dbP[o+5]=d[2]-l});dbG.attributes.position.needsUpdate=true;debu.material.opacity=clamp(.12+me.v*.005,.12,.85)}}
+  if(hl){const t=Math.tan(cam.fov*Math.PI/360),D=11,hh=2*t*D,ww=hh*fr[2]/HH,hv=hh*fr[3]/HH,n=hl.userData.n;let b=[0,1];for(let c=1;c<=n;c++){const r=Math.ceil(n/c),z=Math.min(ww/c,hv/r);if(z>b[0])b=[z,c]}const c=b[1],r=Math.ceil(n/c),z=b[0]/3.35;cam.updateMatrixWorld();hl.position.set(0,0,-D).applyQuaternion(cam.quaternion).add(cam.position);hl.quaternion.copy(cam.quaternion);hl.userData.B.forEach((q,i)=>{const y=Math.floor(i/c),x=i%c,nx=y===r-1?n-c*(r-1):c;q.position.set((x-(nx-1)/2)*b[0],((r-1)/2-y)*b[0],0);q.scale.setScalar(z);q.rotation.set(.32,-.55+pg.hy+(calm?0:Math.sin(time*.35)*.22),0)});gerakHolo(hl,dt)}
+  R.render(sc,cam);
+  if(mode==='ruang'){const nx=berikut();lbl.forEach(l=>{const r=l.i===9?8:UKUR[l.i];v1.copy(l.p);v1.y+=r*1.25;v1.project(cam);const tutupi=POS.some((q,j)=>{if(j===l.i)return false;const a=q.clone().sub(cam.position),b=l.p.clone().sub(cam.position),L=b.length(),t=a.dot(b)/L;return t>0&&t<L-UKUR[j]&&a.lengthSq()-t*t<(UKUR[j]*1.02)**2}),ok=!tutupi&&v1.z<1&&Math.abs(v1.x)<1.05&&Math.abs(v1.y)<1.05,d=me.p.distanceTo(l.p);l.d.style.display=ok&&!modal()?'':'none';if(ok){l.d.style.transform=`translate(-50%,-100%) translate(${(v1.x+1)/2*W}px,${(1-v1.y)/2*HH}px)`;l.d.style.opacity=l.i===nx?1:clamp(1.25-d/620,.35,.85);l.d.style.color=l.i===nx?'#ffb39e':'';l.s.textContent=Math.round(d)+' Mm'}});
+    const T=nx===9?BASE:POS[nx],dx=T.x-me.p.x,dz=T.z-me.p.z,a=Math.atan2(-dx,-dz)-me.yaw;$('#qa').style.transform=`rotate(${-a}rad)`;$('#tj small').textContent=`${nx===9?'Ujian akhir':PL[nx].s}, ${Math.round(me.p.distanceTo(T))} Mm`;$('#spd span').textContent=`${Math.round(me.v*10)} km/s${warp?', autopilot':''}`;$('#spd u').style.width=Math.min(100,me.v/1.3)+'%';$('#dk').classList.toggle('show',dekat>=0&&!warp&&!modal());if(dekat>=0)$('#dk button').textContent=dekat===9?'Masuk Pangkalan':'Mengorbit '+PL[dekat].n+(touch()?'':' (E)');$('#ap').hidden=!!warp||dekat===nx}}
+PN.forEach(q=>{q.m.material.uniforms.s.value.set(0,0,0);q.a.material.uniforms.s.value.set(0,0,0)});modulUI();hudT();
+requestAnimationFrame(t=>{last=t;frame(t);document.body.classList.add('siap')});
+window.PL_=()=>PL;window.LAB_=()=>({LAB,urai,pakai:L=>{const c0=pak(urai(L.pre),L.n),A=urai(L.S[0]),e=pak(A,L.n,c0),m=urai(L.mid),F=m.length?4:0,Z=urai(L.S[1]);if(m.length)pak(Z,L.n,c0+F+1);return[...A,...Z].map(o=>({...o}))}});
+window.__g={get S(){return S},me,otomatis,merapat,keluar,tab,ujian,get mode(){return mode},get warp(){return warp},get dekat(){return dekat},get LK(){return LK},POS,sua,modul,lengkap,peta,AC:()=>({AC,mg,sg})};
+};
+requestAnimationFrame(()=>setTimeout(start,30));
+}
+</script></body></html>
