@@ -90,7 +90,7 @@ body:not(.ready) #tb{visibility:hidden}#ld{position:absolute;left:50%;bottom:14c
 <div id="mid"><div id="pal"></div><div id="script"></div></div><div id="cnt"></div>
 <div id="bar"><button id="run" class="btn go"></button><button id="spd" class="btn"></button><button id="hint" class="btn ic" data-i="bulb" data-a="hint"></button><button id="undo" class="btn ic" data-i="undo" data-a="undo"></button><button id="clear" class="btn ic" data-i="trash" data-a="clear"></button></div></div>
 
-<style>#dr{position:absolute;right:12px;top:12px;bottom:12px;width:min(400px,46cqw);flex-direction:column;background:#fff;border:4px solid var(--ink);border-radius:22px;overflow:hidden}#dr header,.card header{display:flex;align-items:center;gap:10px;background:var(--sky);border-bottom:4px solid var(--ink);padding:10px 14px;color:var(--ink)}header h2{flex:1;font-size:28px}#drb{flex:1;overflow:auto;padding:14px;touch-action:pan-y}#dr h3,.card h3{font-size:20px;margin:0 0 8px}
+<style>#dr{position:absolute;right:12px;top:12px;bottom:12px;width:min(400px,46cqw);flex-direction:column;background:#fff;border:4px solid var(--ink);border-radius:22px;overflow:hidden}#dr header,.card header{display:flex;align-items:center;gap:10px;background:var(--sky);border-bottom:4px solid var(--ink);padding:10px 14px;color:var(--ink)}header h2{flex:1;font-size:28px}#drb{flex:1;overflow:auto;padding:14px;touch-action:pan-y}.dt{display:flex;gap:6px;margin-bottom:12px}.dt button,.gd button,.hr button{flex:1;min-height:46px;border:3px solid var(--ink);border-radius:13px;background:#fff;font-weight:900;padding:2px 6px}.dt button.on{background:var(--ink);color:#fff}.gd{display:flex;gap:8px;margin-bottom:12px}.gd button{min-height:54px;font-size:19px}.gd button.on,.hr button.on{background:var(--sun)}.hr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.hats button.try{border-color:var(--ink);background:#dff3ff}.hats em{font-style:normal;background:#22c55e;color:#06310f;border-radius:8px;padding:1px 9px;margin-right:6px}.nt{font-size:15px;margin:8px 0 0}#dr h3,.card h3{font-size:20px;margin:0 0 8px}
 .sws{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.sw{width:46px;height:46px;border-radius:13px;border:3px solid #17324d55}.sw.on{border:4px solid var(--ink);box-shadow:0 0 0 4px var(--sun)}.hats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hats button{border:3px solid #b9d3e3;border-radius:14px;padding:10px;min-height:68px;text-align:left}.hats b{display:block;line-height:1.15}.hats span{display:flex;align-items:center;gap:4px;font-size:15px;margin-top:3px}.hats .on{border-color:var(--ink);background:#fff0b8}.hats .can{border-color:#1c9c4d}.hats .no{color:#5b6f86}#dx{margin:0 14px 14px}
 .modal{position:absolute;inset:0;background:#17324d99;display:none;place-items:center;padding:14px;z-index:30}.modal.show{display:grid}.card{background:#fff;border:4px solid var(--ink);border-radius:24px;overflow:hidden;width:min(1060px,100%);max-height:100%;display:flex;flex-direction:column;animation:cd .22s}@keyframes cd{0%{transform:scale(.9)}}.in{overflow:auto;padding:16px;touch-action:pan-y}.cl{min-height:44px!important;width:46px!important}
 #lvb .w3{background:#ffd9e6}#lvb{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}#lvb section{border-radius:18px;padding:14px;background:#d5f5c6}#lvb .w1{background:#ffdfba}#lvb .w2{background:#d3ebff}#lvb h3{margin:0 0 2px}#lvb p{font-size:15px;min-height:2.7em}#lvb section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#lvb button{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 2px 6px;display:grid;justify-items:center;align-content:center;min-height:70px;box-shadow:inset 0 -5px 0 #dbe7ef}#lvb b{font:400 26px/1 "Lilita One",sans-serif}#lvb span,#lvb span i{display:flex}#lvb i{color:#c3d1dc}#lvb i.on{color:#f0ae00}#lvb span svg{width:17px;height:17px}
@@ -453,7 +453,7 @@ function propsMesh(){
   const RD=0xe2402f,RT=0xf2604c,DK=0x2b2f45;
   const torii=(x,y,z,a,s)=>{const c=Math.cos(a),q=Math.sin(a),P=(u,h,w,t,d,k,e)=>{const n=Math.abs(c)>.7;g.box(x+u*s*c,y+h*s,z-u*s*q,n?w*s:d*s,t*s,n?d*s:w*s,k,e??k)};
     for(const u of[-2.5,2.5]){P(u,-1,.55,6,.55,RD,RT);P(u,-1,.8,1.5,.8,DK);solid(x+u*s*c,z-u*s*q,.7,.7,y-1,y+5*s)}P(0,3.5,5.9,.42,.4,RD,RT);P(0,3.9,.5,.7,.3,RD);P(0,4.6,6.8,.42,.6,RD,RT);P(0,5.02,7.5,.35,.85,DK,0x3d4362);P(-3.6,5.2,.7,.3,.85,DK,0x3d4362);P(3.6,5.2,.7,.3,.85,DK,0x3d4362)};
-  torii(-1,2,14.4,0,1);torii(-16.6,2,29.6,0,1.1);torii(-34,at(-34,50),50,0,.62);
+  torii(-1.6,2,18.2,0,1);torii(-16.6,2,29.6,0,1.1);torii(-34,at(-34,50),50,0,.62);
   {const x=-44,z=43,y=3;g.box(x,y,z,5.4,.4,5.4,0xb9c4cf,0xd5dde6);solid(x,z,5.4,5.4,y,y+.4);let w=3.9,h=y+.4;for(let i=0;i<4;i++){g.box(x,h,z,w,1.5,w,0xfff4e6);for(const a of[-1,1])for(const b of[-1,1])g.box(x+a*w*.47,h,z+b*w*.47,.24,1.5,.24,RD);g.box(x,h+.25,z+w/2+.02,.9,1.1,.1,i?0xffe9a0:0x7a4a2a);g.box(x,h+1.5,z,w+1.9,.28,w+1.9,DK,0x454c70);g.box(x,h+1.78,z,w+.9,.3,w+.9,DK,0x454c70);h+=2.08;w-=.55}g.box(x,h,z,.24,1.7,.24,0xffc91f);g.box(x,h+.5,z,.6,.14,.6,0xffc91f);g.box(x,h+1,z,.45,.14,.45,0xffc91f);solid(x,z,3.9,3.9,y,y+9)}
   for(let i=0;i<9;i++){const x=-19.5,z=43.2+i*1.1,y=2.05+Math.sin((i+.5)/9*Math.PI)*1.15;g.box(x,y-.3,z,2,.3,1.12,0xc98d52,0xd9a063);solid(x,z,2,1.12,y-.3,y);for(const s of[-1,1]){g.box(x+s*.95,y,z,.14,.75,.14,RD);g.box(x+s*.95,y+.7,z,.18,.14,1.14,RD,RT)}}
   for(const[a,b,c]of[[-21,46.5,0xff7a3c],[-17.6,49,0xffffff],[-21.3,49.6,0xffb03c]]){g.box(a,.74,b,.9,.16,.36,c);g.box(a-.55,.74,b,.3,.14,.5,c)}
@@ -490,7 +490,7 @@ function cloudsMesh(){const g=new Geo();for(let i=0;i<34;i++){const a=rnd()*6.28
 
 /* ----- characters ----- */
 const HATS=[["none",0],["cap",20],["straw",40],["party",60],["miner",80],["wizard",110],["viking",140],["crown",200],["kasa",0,100],["ninja",0,300],["kabuto",0,700]];
-const SHIRTS=[0xff5a4f,0x2f86ff,0xffc21f,0x22b573,0x8a5cf0,0xff7ab8,0x25c2d1,0x34435e],SKINS=[0xffd9b3,0xf0b98a,0xc98a5a,0x8d5a3a];
+const SHIRTS=[0xff5a4f,0x2f86ff,0xffc21f,0x22b573,0x8a5cf0,0xff7ab8,0x25c2d1,0x34435e],SKINS=[0xffd9b3,0xf0b98a,0xc98a5a,0x8d5a3a,0xffe9d6,0x5f3c28];
 const HAIRS=[0x3b2618,0x1c1c26,0xa8562a,0xe8b64c];
 function hatMesh(k){const B={cap:[[0,0,0,.86,.26,.86,0xff4d4d],[0,0,.55,.7,.09,.4,0xd93636],[0,.26,0,.16,.07,.16,0xffffff]],
   straw:[[0,0,0,1.35,.09,1.35,0xf2cd6b],[0,.09,0,.8,.3,.8,0xf7da87],[0,.09,0,.84,.1,.84,0xe2574c]],
@@ -503,17 +503,51 @@ function hatMesh(k){const B={cap:[[0,0,0,.86,.26,.86,0xff4d4d],[0,0,.55,.7,.09,.
   kabuto:[[0,-.02,0,.92,.34,.92,0x2b2f45],[0,-.1,-.1,1.2,.12,1.05,0xb3261a],[0,-.02,.48,.8,.1,.24,0xe2402f],[.24,.1,.5,.12,.5,.08,0xffc91f],[-.24,.1,.5,.12,.5,.08,0xffc91f],[.36,.5,.5,.12,.3,.08,0xffc91f],[-.36,.5,.5,.12,.3,.08,0xffc91f],[0,.1,.52,.2,.2,.08,0xffc91f],[0,.3,0,.5,.12,.5,0x2b2f45]],
   crown:[[0,0,0,.84,.2,.84,0xffc91f],[.32,.2,.32,.16,.22,.16,0xffc91f],[-.32,.2,.32,.16,.22,.16,0xffc91f],[.32,.2,-.32,.16,.22,.16,0xffc91f],[-.32,.2,-.32,.16,.22,.16,0xffc91f],[0,.05,.43,.16,.13,.05,0xff3d6e]]}[k];
   return B?part(B):null}
+// hair styles: the first four are for boys, the next four for girls
+const HAIRC=[0x3b2618,0x1c1c26,0xa8562a,0xe8b64c,0xc23b2e,0xff8fc0,0x4a8fe8,0xdfe4ec];
+const HSTY=[
+ h=>[[0,.5,-.03,.84,.26,.82,h],[0,.1,-.3,.84,.5,.24,h],[-.2,.44,.32,.36,.14,.16,h]],
+ h=>[[0,.5,-.03,.84,.2,.82,h],[-.24,.66,.1,.2,.24,.2,h],[.02,.66,-.02,.2,.34,.2,h],[.26,.66,.1,.2,.24,.2,h],[0,.66,-.28,.2,.26,.2,h],[0,.24,-.3,.84,.36,.24,h],[0,.5,.34,.7,.12,.14,h]],
+ h=>[[0,.52,-.03,.82,.16,.8,h],[0,.3,-.32,.82,.3,.18,h]],
+ h=>[[0,.46,-.03,.96,.36,.94,h],[0,.72,0,.72,.18,.72,h],[0,.08,-.3,.92,.5,.3,h],[-.44,.24,0,.1,.3,.5,h],[.44,.24,0,.1,.3,.5,h]],
+ h=>[[0,.5,-.03,.86,.26,.84,h],[0,-.42,-.34,.86,1,.22,h],[-.42,-.2,-.06,.12,.75,.5,h],[.42,-.2,-.06,.12,.75,.5,h],[.16,.46,.34,.46,.14,.14,h]],
+ h=>[[0,.5,-.03,.86,.26,.84,h],[0,.2,-.32,.84,.4,.2,h],[0,.4,-.52,.26,.26,.24,0xff5fa2],[0,-.25,-.6,.3,.7,.24,h],[-.2,.46,.34,.42,.13,.14,h]],
+ h=>[[0,.5,-.03,.86,.26,.84,h],[0,.2,-.32,.84,.4,.2,h],[-.52,.34,-.05,.2,.16,.2,0xff5fa2],[.52,.34,-.05,.2,.16,.2,0xff5fa2],[-.58,-.2,-.05,.24,.56,.24,h],[.58,-.2,-.05,.24,.56,.24,h],[0,.48,.34,.5,.12,.12,h]],
+ h=>[[0,.5,0,.92,.26,.88,h],[0,-.06,-.24,.92,.6,.42,h],[-.43,-.06,.04,.1,.6,.72,h],[.43,-.06,.04,.1,.6,.72,h],[0,-.16,.02,.96,.14,.84,h],[0,-.3,.24,.7,.16,.36,h],[0,.44,.36,.8,.1,.14,h]]];
+/* costumes: s top, p trousers, e gloves, k shoes, b extra body parts, h head parts (they replace the hat), bag 0 = no backpack */
+const COS=[['none',0],
+ ['bola',40,{s:0xe2402f,p:0xffffff,k:0x1d2838,bag:0,b:[[0,0,0,.74,.12,.44,0xffffff],[0,.2,.215,.16,.34,.02,0xffffff],[0,.56,0,.5,.13,.5,0xffffff],[0,.2,-.215,.3,.34,.02,0xffffff]]}],
+ ['sekolah',50,{s:0xffffff,p:0xc22f2f,k:0x1d2838,skirt:0xc22f2f,b:[[0,0,0,.74,.13,.44,0x2b2f45],[0,.56,0,.5,.13,.5,0xffffff],[0,.18,.22,.14,.42,.03,0xc22f2f],[-.22,.36,.215,.16,.14,.02,0xe9eef3],[0,.05,-.34,.52,.56,.28,0x3f78cc,0x5a92e0]]}],
+ ['batik',60,{s:0x7a4324,p:0x2b2f45,k:0x3b2618,bag:0,skirt:0x7a4324,b:[[0,.56,0,.5,.13,.5,0xe6b657],...[[-.24,.1],[.02,.24],[.24,.08],[-.12,.4],[.24,.42],[-.28,.3]].flatMap(([x,y])=>[[x,y,.215,.12,.12,.02,0xe6b657],[x,y+.03,.222,.06,.06,.02,0x3b2010],[-x,y,-.215,.12,.12,.02,0xe6b657]])]}],
+ ['koki',70,{s:0xffffff,p:0x3d4a5c,k:0x1d2838,bag:0,b:[[0,.56,0,.56,.15,.54,0xe2402f],[0,-.1,.23,.6,.56,.04,0xf3f6f9],[-.14,.14,.23,.06,.06,.05,0x8a98a8],[-.14,.32,.23,.06,.06,.05,0x8a98a8],[.14,.32,.23,.06,.06,.05,0x8a98a8]],h:[[0,.72,0,.8,.22,.8,0xffffff],[0,.94,0,.98,.34,.98,0xffffff],[0,1.28,0,.76,.1,.76,0xf0f3f7]]}],
+ ['dokter',80,{s:0xffffff,p:0x6db6c9,k:0xffffff,bag:0,b:[[0,-.3,0,.8,.34,.5,0xffffff],[0,.1,.215,.24,.5,.02,0x6db6c9],[-.12,.3,.235,.05,.3,.03,0x2b2f45],[.12,.3,.235,.05,.3,.03,0x2b2f45],[0,.22,.24,.14,.14,.04,0xb9c4cf],[.25,.36,.222,.14,.05,.02,0xe2402f],[.25,.315,.223,.05,.14,.02,0xe2402f]]}],
+ ['yukata',90,{s:0x3f6fb5,p:0x3f6fb5,k:0xb98a55,bag:0,skirt:0xf48fb1,sg:0xf48fb1,b:[[0,-.34,0,.78,.36,.5,'s'],[0,.06,0,.78,.24,.48,0xffc91f],[0,.02,-.28,.44,.34,.14,0xe2402f],[-.1,.34,.215,.1,.34,.02,0xffffff],[.1,.34,.215,.1,.34,.02,0xffffff],[-.26,.4,.22,.1,.1,.02,0xffffff],[.28,-.2,.256,.12,.12,.02,0xffffff],[-.24,-.28,.256,.12,.12,.02,0xffffff]]}],
+ ['bajak',110,{s:0x2b2f45,p:0x7a4a2a,k:0x1d1a18,bag:0,b:[[0,0,0,.76,.14,.46,0x3b2618],[0,0,.24,.2,.18,.03,0xffc91f],[0,.14,.215,.3,.5,.02,0xffffff],[0,.2,.222,.3,.06,.02,0xe2402f],[0,.34,.222,.3,.06,.02,0xe2402f],[-.36,.56,0,.24,.1,.34,0xffc91f],[.36,.56,0,.24,.1,.34,0xffc91f]],h:[[0,.7,0,1.15,.16,.9,0x1d1a18],[0,.86,0,.8,.26,.6,0x1d1a18],[0,.9,.32,.2,.16,.03,0xffffff],[0,.84,.32,.1,.06,.03,0xffffff],[.18,.22,.385,.2,.22,.03,0x1d1a18],[0,.42,.37,.8,.05,.03,0x1d1a18]]}],
+ ['super',130,{s:0x2f5fd0,p:0x2f5fd0,e:0xffc91f,k:0xffc91f,bag:0,b:[[0,0,0,.74,.13,.44,0xffc91f],[0,.24,.215,.34,.3,.02,0xffc91f],[0,.34,.226,.12,.14,.02,0xe2402f],[-.06,.26,.226,.12,.1,.02,0xe2402f],[0,.58,0,.56,.1,.5,0xe2402f],[0,-.34,-.27,.74,.95,.06,0xe2402f,0xf2604c]],f:[[0,.24,.382,.8,.2,.03,0xe2402f],[-.18,.27,.4,.16,.12,.02,0xffffff],[.18,.27,.4,.16,.12,.02,0xffffff],[-.18,.27,.412,.07,.1,.01,0x1d2838],[.18,.27,.412,.07,.1,.01,0x1d2838]]}],
+ ['kerajaan',150,{s:0x8a2fb0,p:0xffffff,k:0xffc91f,bag:0,skirt:0xff8fc0,sg:0xff6fa5,gown:1,b:[[0,0,0,.74,.13,.44,0xffc91f],[0,.14,.215,.1,.46,.02,0xffc91f],[-.36,.54,0,.28,.14,.44,0xffc91f],[.36,.54,0,.28,.14,.44,0xffc91f],[0,-.34,-.27,.76,.95,.06,0xd8324a]],h:[[0,.74,0,.8,.14,.8,0xffc91f],[.3,.88,.3,.14,.18,.14,0xffc91f],[-.3,.88,.3,.14,.18,.14,0xffc91f],[.3,.88,-.3,.14,.18,.14,0xffc91f],[-.3,.88,-.3,.14,.18,.14,0xffc91f],[0,.88,.34,.14,.26,.12,0xffc91f],[0,.78,.405,.12,.12,.03,0x38d6ff]]}],
+ ['ksatria',170,{s:0xa9b6c4,p:0x8795a5,e:0x6c7a8a,k:0x6c7a8a,bag:0,b:[[0,0,0,.76,.13,.46,0x7a4a2a],[0,.14,.22,.44,.44,.03,0x2f5fd0],[0,.2,.24,.1,.32,.02,0xffc91f],[0,.34,.24,.3,.09,.02,0xffc91f],[-.42,.44,0,.3,.24,.46,0xc5d0db],[.42,.44,0,.3,.24,.46,0xc5d0db]],h:[[0,-.02,-.04,.94,.28,.86,0xa9b6c4],[0,.42,-.02,.94,.4,.9,0xc5d0db],[-.42,.2,0,.1,.3,.8,0xa9b6c4],[.42,.2,0,.1,.3,.8,0xa9b6c4],[0,.2,-.38,.9,.3,.12,0xa9b6c4],[0,.06,.4,.1,.4,.06,0xc5d0db],[0,.82,-.1,.14,.28,.6,0xe2402f],[0,.7,-.48,.14,.5,.18,0xe2402f]]}],
+ ['astronot',200,{s:0xf3f6f9,p:0xf3f6f9,e:0x3f78cc,k:0x3f78cc,bag:0,b:[[0,0,0,.76,.1,.46,0x8a98a8],[0,.24,.22,.4,.24,.06,0xb9c4cf],[-.1,.32,.255,.08,.08,.02,0xe2402f],[.04,.32,.255,.08,.08,.02,0x35c759],[.12,.27,.255,.06,.04,.02,0xffc91f],[0,-.02,-.36,.66,.72,.3,0xd5dde6],[-.18,-.16,-.36,.18,.16,.18,0xff8a1f],[.18,-.16,-.36,.18,.16,.18,0xff8a1f],[0,.58,0,.62,.12,.58,0x8a98a8]],h:[[0,-.06,-.1,1.06,.16,.96,0xf3f6f9],[0,.66,-.06,1.06,.24,1,0xf3f6f9],[-.48,.06,-.06,.12,.62,1,0xf3f6f9],[.48,.06,-.06,.12,.62,1,0xf3f6f9],[0,.06,-.5,1,.62,.12,0xf3f6f9],[0,.62,.45,.9,.08,.08,0x3f78cc],[.56,.3,0,.1,.24,.24,0x3f78cc],[-.56,.3,0,.1,.24,.24,0x3f78cc]]}],
+ ['dino',230,{s:0x4fb356,p:0x4fb356,e:0x4fb356,k:0x3c8f45,bag:0,b:[[0,.02,.215,.46,.56,.02,0xf4ecb8],[0,.14,.222,.46,.03,.02,0xd9cf90],[0,.3,.222,.46,.03,.02,0xd9cf90],[0,-.2,-.38,.34,.32,.44,0x4fb356],[0,-.26,-.68,.22,.22,.36,0x4fb356],[0,.1,-.25,.1,.16,.16,0xffb13d],[0,.36,-.25,.1,.16,.16,0xffb13d]],h:[[0,.52,-.04,1,.34,.98,0x4fb356],[0,-.06,-.42,.98,.62,.2,0x4fb356],[-.46,-.06,-.06,.1,.62,.86,0x4fb356],[.46,-.06,-.06,.1,.62,.86,0x4fb356],[0,.56,.52,.78,.22,.3,0x5cc463],[-.16,.74,.58,.08,.06,.08,0x2c6b33],[.16,.74,.58,.08,.06,.08,0x2c6b33],[-.3,.86,.2,.2,.2,.18,0xffffff],[.3,.86,.2,.2,.2,.18,0xffffff],[-.3,.9,.3,.1,.12,.02,0x1d2838],[.3,.9,.3,.1,.12,.02,0x1d2838],[-.24,.48,.64,.08,.1,.05,0xffffff],[0,.48,.64,.08,.1,.05,0xffffff],[.24,.48,.64,.08,.1,.05,0xffffff],[0,.86,-.1,.12,.2,.2,0xffb13d],[0,.8,-.42,.12,.2,.2,0xffb13d]]}]];
 function makeHero(o){
-  const g=new THREE.Group(),skin=SKINS[o.skin],shirt=SHIRTS[o.shirt],hair=HAIRS[o.skin],P={};
+  const g=new THREE.Group(),skin=SKINS[o.skin],girl=o.girl?1:0,hair=o.hc==null?HAIRS[o.skin]??HAIRC[1]:HAIRC[o.hc],P={},hs=o.hs==null?(girl?4:0):o.hs;
+  const C=COS[o.cos||0][2],shirt=C?(girl&&C.sg)||C.s:SHIRTS[o.shirt],pants=C?C.p:girl?0x7a5bb0:0x3a5a8c,hand=C?.e??skin,shoe=C?.k??(girl?0xff8fc0:0xffffff),skirt=girl?(C?C.skirt:0xff8fc0):null;
+  const fix=a=>a.map(b=>b.map(v=>v==='s'?shirt:v));
   const add=(n,m,x,y,z,to=g)=>{m.position.set(x,y,z);to.add(m);P[n]=m;return m};
-  add('body',part([[0,0,0,.72,.68,.42,shirt],[0,.02,0,.74,.12,.44,0x34435e],[0,.56,0,.5,.13,.5,0xffffff],[0,.05,-.34,.52,.56,.28,0xc98d3f,0xdba455],[0,.12,-.5,.36,.24,.08,0xa8702c]]),0,.62,0);
-  const h=add('head',part([[0,0,0,.78,.7,.74,skin],[0,.5,-.03,.84,.26,.82,hair],[0,.1,-.3,.84,.5,.24,hair],[-.2,.44,.32,.36,.14,.16,hair],
-    [-.18,.25,.375,.12,.17,.02,0x1d2838],[.18,.25,.375,.12,.17,.02,0x1d2838],[-.15,.35,.39,.05,.05,.02,0xffffff],[.21,.35,.39,.05,.05,.02,0xffffff],
-    [0,.1,.375,.2,.05,.02,0xb5483c],[-.3,.13,.372,.1,.07,.02,0xff9a8a],[.3,.13,.372,.1,.07,.02,0xff9a8a]]),0,1.3,0);
+  const body=[[0,0,0,.72,.68,.42,shirt]];
+  if(C)body.push(...fix(C.b));else body.push([0,.02,0,.74,.12,.44,0x34435e],[0,.56,0,.5,.13,.5,0xffffff]);
+  if(!C)body.push(...(girl?[[0,.05,-.34,.5,.54,.26,0xff7ab0,0xff9cc6],[0,.14,-.49,.3,.2,.07,0xffd1e4]]:[[0,.05,-.34,.52,.56,.28,0xc98d3f,0xdba455],[0,.12,-.5,.36,.24,.08,0xa8702c]]));
+  if(skirt!=null)body.push(...(C?.gown?[[0,-.12,0,.84,.16,.56,skirt],[0,-.3,0,.98,.2,.72,skirt],[0,-.46,0,1.1,.18,.86,skirt],[0,-.48,0,1.14,.05,.9,0xffffff]]:[[0,-.1,0,.82,.16,.54,skirt],[0,-.22,0,.92,.14,.64,skirt]]));
+  add('body',part(body),0,.62,0);
+  const lash=girl?[[-.27,.3,.376,.07,.04,.02,0x1d2838],[.27,.3,.376,.07,.04,.02,0x1d2838]]:[];
+  const head=[[0,0,0,.78,.7,.74,skin],[-.18,.25,.375,.12,.17,.02,0x1d2838],[.18,.25,.375,.12,.17,.02,0x1d2838],[-.15,.35,.39,.05,.05,.02,0xffffff],[.21,.35,.39,.05,.05,.02,0xffffff],...lash,
+    [0,.1,.375,girl?.14:.2,girl?.06:.05,.02,girl?0xe0527a:0xb5483c],[-.3,.13,.372,.1,.07,.02,0xff9a8a],[.3,.13,.372,.1,.07,.02,0xff9a8a]];
+  if(C?.h){const full=['ksatria','astronot','dino'].includes(COS[o.cos][0]);if(!full||hs===7)head.push(...HSTY[hs](hair));else head.push([0,.5,-.03,.8,.2,.78,hair],[0,.44,.34,.5,.12,.1,hair]);head.push(...C.h)}else head.push(...HSTY[hs](hair));
+  if(C?.f)head.push(...C.f);
+  const h=add('head',part(head),0,1.3,0);
   const limb=(c,e,w,l)=>part([[0,-l,0,w,l,w+.04,c],[0,-l,.02,w+.03,.17,w+.1,e]]);
-  add('la',limb(shirt,skin,.24,.64),-.49,1.27,0);add('ra',limb(shirt,skin,.24,.64),.49,1.27,0);
-  add('ll',limb(0x3a5a8c,0xffffff,.3,.64),-.19,.64,0);add('rl',limb(0x3a5a8c,0xffffff,.3,.64),.19,.64,0);
-  const hat=hatMesh(HATS[o.hat][0]);if(hat){hat.position.y=.72;h.add(hat)}
+  add('la',limb(shirt,hand,.24,.64),-.49,1.27,0);add('ra',limb(shirt,hand,.24,.64),.49,1.27,0);
+  add('ll',limb(pants,shoe,.3,.64),-.19,.64,0);add('rl',limb(pants,shoe,.3,.64),.19,.64,0);
+  const hat=C?.h?null:hatMesh(HATS[o.hat][0]);if(hat){hat.position.y=.72;if(hs===1)hat.position.y=.78;if(hs===3){hat.scale.setScalar(1.14);hat.position.y=.8}if(hs===7)hat.scale.setScalar(1.08);h.add(hat)}
   g.userData.P=P;return g}
 function animHero(g,t,sp,air,cheer){const P=g.userData.P,s=Math.sin(t*11)*.95*sp,k=.35,l=(o,v)=>{o.rotation.x=lerp(o.rotation.x,v,k)};
   if(cheer){const u=Math.sin(t*14)*.3;l(P.la,Math.PI+u);l(P.ra,Math.PI-u);l(P.ll,0);l(P.rl,0);return}
@@ -560,7 +594,7 @@ id:{play:"Main",load:"Menyiapkan pulau…",tag:"Jelajahi pulau. Susun blok. Bant
  gems:"Bolt sampai, tetapi ada kristal yang tertinggal.",short:"Kodenya habis sebelum sampai bendera. Tambah atau ubah blok.",loop:"Bolt berputar terus tanpa sampai. Periksa isi Ulangi.",maxed:n=>`Di level ini paling banyak ${n} blok. Cari pola yang berulang!`,
  win3:"Sempurna!",win2:"Hebat!",win1:"Berhasil!",used:(n,b)=>n<=b?`Kamu memakai ${n} blok. Itu kode yang ringkas!`:`Kamu memakai ${n} blok. Bisa dengan ${b} blok untuk 3 bintang?`,next:"Level berikutnya",again:"Coba lagi",explore:"Jelajah",
  enter:"Mulai level",locked:"Selesaikan level sebelumnya",go:"Ke level",all:"Semua level selesai! Kumpulkan 3 bintang di semuanya.",gate:w=>`Selesaikan 4 level di ${w}`,newisland:w=>`${w} terbuka!`,
- coins:"Koin",buy:"Beli",wear:"Pakai",worn:"Dipakai",need:"Koinmu belum cukup. Cari koin di pulau atau selesaikan level.",shirt:"Baju",skin:"Kulit",hat:"Topi",done:"Selesai",hats:["Tanpa topi","Topi merah","Topi jerami","Topi pesta","Helm tambang","Topi penyihir","Helm viking","Mahkota","Topi kasa","Topeng ninja","Helm samurai"],
+ coins:"Koin",buy:"Beli",wear:"Pakai",worn:"Dipakai",need:"Koinmu belum cukup. Cari koin di pulau atau selesaikan level.",shirt:"Baju",skin:"Warna kulit",hat:"Topi",girl:["Cowok","Cewek"],who:"Karakter",hs:"Gaya rambut",hc:"Warna rambut atau kerudung",cos:"Kostum",tabs:["Karakter","Kostum","Topi"],tryit:"Coba",buyfor:"Beli",cosn:"Kostum menutup warna baju.",hsn:["Pendek","Jabrik","Cepak","Kribo","Panjang","Kuncir","Kepang dua","Kerudung"],cosl:["Baju biasa","Pemain bola","Seragam sekolah","Batik","Koki","Dokter","Yukata","Bajak laut","Pahlawan super","Kerajaan","Ksatria","Astronot","Dinosaurus"],done:"Selesai",hats:["Tanpa topi","Topi merah","Topi jerami","Topi pesta","Helm tambang","Topi penyihir","Helm viking","Mahkota","Topi kasa","Topeng ninja","Helm samurai"],
  lang:"Bahasa",sound:"Efek suara",music:"Musik",unlock:"Buka semua level (untuk guru)",reset:"Hapus kemajuan",reset2:"Tekan lagi untuk menghapus semuanya",ctrl:"Kontrol",on:"Nyala",off:"Mati",close:"Tutup",
  keys:[["W A S D / panah atas-bawah","Berjalan"],["Spasi","Lompat"],["Tahan dan seret mouse","Putar kamera"],["Roda mouse / I dan O","Zoom"],["Shift","Kunci kamera"],["E","Mulai level"]],touch:[["Geser sisi kiri layar","Berjalan"],["Tombol panah atas","Lompat"],["Geser sisi kanan layar","Putar kamera"],["Cubit","Zoom"],["Dua jari di daftar blok","Gulir daftar blok"]],
  tut:["Berjalanlah ke sinar kuning. Bolt menunggumu di sana!","Geser jempol kiri untuk berjalan ke sinar kuning."],speed:["Pelan","Biasa","Cepat"],saved:"Kemajuan tersimpan otomatis di perangkat ini",nosave:"Browser ini tidak mengizinkan penyimpanan",dev:"ID perangkat:",cloud:"Cadangan online: aktif",nocloud:"Cadangan online: belum aktif (perlu masuk ke Claude)",foundt:"Lanjutkan permainanmu?",found:(s,c)=>`Ada kemajuan tersimpan: ${s} bintang dan ${c} koin.`,yes:"Lanjutkan",no:"Mulai baru",full:"Layar penuh",exit:"Keluar",pick:"Pilih angka",pickc:"Bolt memeriksa apa?",fail:"Gagal memuat 3D. Periksa internet, lalu muat ulang halaman.",del:"Hapus blok"},
@@ -572,7 +606,7 @@ en:{play:"Play",load:"Building the islands…",tag:"Explore the islands. Stack t
  gems:"Bolt made it, but a crystal was left behind.",short:"The code ended before the flag. Add or change some blocks.",loop:"Bolt keeps going round and round. Check inside your Repeat.",maxed:n=>`This level allows ${n} blocks at most. Look for a pattern to repeat!`,
  win3:"Perfect!",win2:"Great job!",win1:"You did it!",used:(n,b)=>n<=b?`You used ${n} blocks. That is neat, short code!`:`You used ${n} blocks. Can you do it with ${b} for 3 stars?`,next:"Next level",again:"Try again",explore:"Explore",
  enter:"Start level",locked:"Finish the level before this one",go:"Go to level",all:"Every level is done! Try for 3 stars on all of them.",gate:w=>`Finish 4 levels in ${w}`,newisland:w=>`${w} is open!`,
- coins:"Coins",buy:"Buy",wear:"Wear",worn:"Wearing",need:"Not enough coins yet. Find some on the islands or finish levels.",shirt:"Shirt",skin:"Skin",hat:"Hat",done:"Done",hats:["No hat","Red cap","Straw hat","Party hat","Miner helmet","Wizard hat","Viking helmet","Crown","Kasa hat","Ninja hood","Samurai helmet"],
+ coins:"Coins",buy:"Buy",wear:"Wear",worn:"Wearing",need:"Not enough coins yet. Find some on the islands or finish levels.",shirt:"Shirt",skin:"Skin",hat:"Hat",girl:["Boy","Girl"],who:"Character",hs:"Hair style",hc:"Hair or headscarf colour",cos:"Costume",tabs:["Character","Costumes","Hats"],tryit:"Try on",buyfor:"Buy",cosn:"A costume covers the shirt colour.",hsn:["Short","Spiky","Buzz cut","Afro","Long","Ponytail","Two braids","Headscarf"],cosl:["Everyday clothes","Football player","School uniform","Batik","Chef","Doctor","Yukata","Pirate","Superhero","Royal","Knight","Astronaut","Dinosaur"],done:"Done",hats:["No hat","Red cap","Straw hat","Party hat","Miner helmet","Wizard hat","Viking helmet","Crown","Kasa hat","Ninja hood","Samurai helmet"],
  lang:"Language",sound:"Sound effects",music:"Music",unlock:"Open all levels (for teachers)",reset:"Erase progress",reset2:"Press again to erase everything",ctrl:"Controls",on:"On",off:"Off",close:"Close",
  keys:[["W A S D / up and down arrows","Walk"],["Space","Jump"],["Hold and drag the mouse","Turn the camera"],["Mouse wheel / I and O","Zoom"],["Shift","Lock the camera"],["E","Start a level"]],touch:[["Slide on the left side","Walk"],["Up arrow button","Jump"],["Slide on the right side","Turn the camera"],["Pinch","Zoom"],["Two fingers on the blocks","Scroll the blocks"]],
  tut:["Walk to the yellow light. Bolt is waiting for you there!","Slide your left thumb to walk to the yellow light."],speed:["Slow","Normal","Fast"],saved:"Progress saves by itself on this device",nosave:"This browser does not allow saving",dev:"Device ID:",cloud:"Online backup: on",nocloud:"Online backup: not on (needs a Claude sign-in)",foundt:"Continue your game?",found:(s,c)=>`We found saved progress: ${s} stars and ${c} coins.`,yes:"Continue",no:"Start new",full:"Full screen",exit:"Leave",pick:"Pick a number",pickc:"What should Bolt check?",fail:"The 3D view could not load. Check the internet, then reload the page.",del:"Delete block"}};
@@ -587,7 +621,7 @@ const IC={F:I('<path d="M12 20V5M5 11l7-7 7 7"/>'),L:I('<path d="M19 20v-6a5 5 0
  map:I('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'),shirt:I('<path d="M8 4L3 8l2 4 2-1v9h10v-9l2 1 2-4-5-4c-1 2-7 2-8 0z"/>'),menu:I('<path d="M4 6h16M4 12h16M4 18h16"/>'),disk:I('<path d="M5 3h11l4 4v14H4V4zM8 3v6h7V3M8 21v-7h8v7"/>'),full:I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),x:I('<path d="M6 6l12 12M18 6L6 18"/>'),lock:I('<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),back:I('<path d="M11 5l-7 7 7 7M4 12h16"/>')};
 const start=boot=>{
 /* ----- save ----- */
-const KEY='pulau-kode-v1',DEF={st:{},coins:0,got:[],hats:[0],hat:0,shirt:0,skin:1,lang:/^(id|ms|jv|su)/i.test(navigator.language||'')?'id':'en',snd:1,mus:1,all:0,prog:{},seen:0,speed:1,sk:null};
+const KEY='pulau-kode-v1',DEF={st:{},coins:0,got:[],hats:[0],hat:0,shirt:0,skin:1,lang:/^(id|ms|jv|su)/i.test(navigator.language||'')?'id':'en',snd:1,mus:1,all:0,prog:{},seen:0,speed:1,sk:null,girl:0,hs:null,hc:null,cos:0,cosn:null};
 const newSk=()=>({p:0,w:[0,0,0,0,0,0],n:0,r:0,best:0,s:[]});
 let S={...DEF},DEV='',keeps=false,noSave=true;
 try{const s=localStorage.getItem(KEY);if(s){Object.assign(S,JSON.parse(s));noSave=false}}catch(e){}
@@ -595,7 +629,7 @@ try{const s=localStorage.getItem(KEY);if(s){Object.assign(S,JSON.parse(s));noSav
 try{DEV=localStorage.getItem('pulau-kode-device')||'';if(!DEV){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';DEV=[...crypto.getRandomValues(new Uint8Array(8))].map((v,i)=>(i===4?'-':'')+a[v%32]).join('');localStorage.setItem('pulau-kode-device',DEV)}keeps=true}catch(e){DEV='SHARED'}
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
 if(boot&&boot.S){Object.assign(S,boot.S);noSave=false}
-if(!S.sk||!Array.isArray(S.sk.w))S.sk=newSk();
+if(!S.sk||!Array.isArray(S.sk.w))S.sk=newSk();if(!Array.isArray(S.cosn))S.cosn=[0];
 const total=s=>Object.values(s.st||{}).reduce((a,b)=>a+b,0);
 let ready=false,cloud=null,cT=0,cBusy=false,cLast='',cOk=false;
 const save=()=>{if(ready&&(mode==='world'||mode==='code'))S.pos=[me.x,me.y,me.z].map(v=>+v.toFixed(2));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(cloud&&!cT)cT=setTimeout(backup,4000)};
@@ -607,7 +641,7 @@ async function connect(){try{const c=window.claude;if(!c?.use)return;const[db,us
   if(isNew){const q=await db.collection(box).orderBy('at','desc').limit(1).get();old=q.docs[0]?.data()||null}
   const go=()=>{cloud={doc:db.doc(box+'/'+DEV)};save()};
   if(old&&old.stars>=0&&!total(S)){let p;try{p=JSON.parse(old.s)}catch(e){}if(p){askRestore=()=>{askRestore=null;$('#rm').textContent=T.found(total(p),p.coins|0);show('#rest');
-      const end=y=>{closeModals2();if(y){S={...DEF,...p,lang:S.lang,seen:1};if(!S.sk)S.sk=newSk();T=TX[S.lang];if(mode==='code')leave();[me.x,me.y,me.z]=S.pos||[.5,2,7];me.vy=0;me.safe=[me.x,me.y,me.z];coins.forEach(q=>q.m.visible=!S.got.includes(q.k));reHero();setLang(S.lang);vol();sfx('open')}go()};
+      const end=y=>{closeModals2();if(y){S={...DEF,...p,lang:S.lang,seen:1};if(!S.sk)S.sk=newSk();if(!Array.isArray(S.cosn))S.cosn=[0];T=TX[S.lang];if(mode==='code')leave();[me.x,me.y,me.z]=S.pos||[.5,2,7];me.vy=0;me.safe=[me.x,me.y,me.z];coins.forEach(q=>q.m.visible=!S.got.includes(q.k));reHero();setLang(S.lang);vol();sfx('open')}go()};
       $('#ry').onclick=()=>end(true);$('#rn').onclick=()=>end(false)};if(!modal()&&mode!=='code')askRestore();return}}
   go()}catch(e){}}
 let askRestore=null;addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(cT){clearTimeout(cT);backup()}}});
@@ -703,7 +737,7 @@ sc.add(terrainMesh(),propsMesh(),water,sky,clouds);
 const totem=new THREE.Group();[[0x2f86ff,0],[0xff8a1f,1],[0x22a565,2],[0x8a5cf0,3]].forEach(([c,i])=>{const m=part([[0,0,0,2.6-i*.25,.8,1.5,c],[-.6,.8,0,.6,.16,.7,c]],matB);m.position.y=2.9+i*1.02;m.rotation.y=i*.35;totem.add(m)});totem.position.set(0,.35,-5.5);sc.add(totem);
 
 let hero=makeHero(S);sc.add(hero);const bolt=makeBolt();bolt.scale.setScalar(.8);sc.add(bolt);
-function reHero(){sc.remove(hero);hero=makeHero(S);hero.position.set(me.x,me.y,me.z);hero.rotation.y=me.rot;sc.add(hero)}
+let coba=null;function reHero(){sc.remove(hero);hero=makeHero(coba?{...S,...coba}:S);hero.position.set(me.x,me.y,me.z);hero.rotation.y=me.rot;sc.add(hero)}
 const me={x:.5,y:2,z:7,vx:0,vz:0,vy:0,rot:Math.PI,air:false,off:0,safe:[.5,2,7]};
 if(!boot?.pos&&Array.isArray(S.pos)&&S.pos.length===3&&S.pos.every(Number.isFinite)&&at(S.pos[0],S.pos[2])>=1){[me.x,me.y,me.z]=S.pos;me.y=Math.max(me.y,at(me.x,me.z));me.safe=[me.x,me.y,me.z]}
 if(boot&&boot.pos){[me.x,me.y,me.z]=boot.pos}
@@ -970,14 +1004,27 @@ const closeModals2=()=>$$('.modal').forEach(x=>x.classList.remove('show'));
 function levels(){$('#lvb').innerHTML=LV.map((W,w)=>`<section class="w${w}"><h3>${T.w[w]}</h3><p>${w===3&&S.sk.n?`${S.sk.p} ${T.pts}, ${rankOf(S.sk.p)}`:worldOpen(w)?T.wsub[w]:T.gate(T.w[w-1])}</p><div>${W.map((l,i)=>{const o=open(w,i),s=stars(w,i);return`<button data-l="${w}-${i}" ${o?'':'disabled'} aria-label="${w*6+i+1}. ${l[S.lang][0]}"><b>${o?w===3?i+1:w*6+i+1:IC.lock}</b><span>${[0,1,2].map(k=>`<i class="${k<s?'on':''}">${IC.star}</i>`).join('')}</span></button>`}).join('')}</div></section>`).join('');show('#lv')}
 $('#lvb').onclick=e=>{const b=e.target.closest('button');if(b){const[w,i]=b.dataset.l.split('-');enter(+w,+i)}};
 const hx=c=>'#'+c.toString(16).padStart(6,'0');
-function dress(){const sw=(a,k)=>a.map((c,i)=>`<button class="sw${S[k]===i?' on':''}" data-k="${k}" data-i="${i}" style="background:${hx(c)}" aria-label="${T[k]} ${i+1}" aria-pressed="${S[k]===i}"></button>`).join('');
-  $('#drb').innerHTML=`<h3>${T.shirt}</h3><div class="sws">${sw(SHIRTS,'shirt')}</div><h3>${T.skin}</h3><div class="sws">${sw(SKINS,'skin')}</div><h3>${T.hat}</h3><div class="hats">${HATS.map(([k,p,q],i)=>{const own=S.hats.includes(i)||q&&S.sk.p>=q;if(q&&!own)return`<button data-h="${i}" class="no"><b>${T.hats[i]}</b><span>${IC.petal+q}</span></button>`;return`<button data-h="${i}" class="${S.hat===i?'on':''}${own?'':S.coins>=p?' can':' no'}"><b>${T.hats[i]}</b><span>${S.hat===i?T.worn:own?T.wear:IC.coin+p}</span></button>`}).join('')}</div>`;$('#dco').innerHTML=IC.coin+`<b>${S.coins}</b>`}
-$('#drb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)S[b.dataset.k]=+b.dataset.i;else{const i=+b.dataset.h,q=HATS[i][2];if(q&&S.sk.p<q){toast(T.need2(q));sfx('bad');return}if(!q&&!S.hats.includes(i)){if(S.coins<HATS[i][1]){toast(T.need);sfx('bad');return}S.coins-=HATS[i][1];S.hats.push(i);sfx('win');burst({x:0,y:4.4,z:1.5},40,CONF,{v:6})}S.hat=i}
-  sfx('snap');save();reHero();dress();$('#nco').textContent=S.coins};
+let dtab=0;
+// tapping something you do not own puts it on for a look; tapping again buys it
+function dress(){const sw=(a,k)=>a.map((c,i)=>`<button class="sw${(S[k]??(k==='hc'?Math.min(3,S.skin):0))===i?' on':''}" data-k="${k}" data-i="${i}" style="background:${hx(c)}" aria-label="${T[k]} ${i+1}" aria-pressed="${S[k]===i}"></button>`).join('');
+  const card=(k,i,n,price,own,pt)=>{const on=S[k]===i&&!(coba&&k in coba),tr=coba&&coba[k]===i,can=pt?0:S.coins>=price;return`<button data-${k==='hat'?'h':'c'}="${i}" class="${on?'on':tr?'try':''}${own?'':can?' can':' no'}"><b>${n}</b><span>${on?T.worn:own?T.wear:pt?IC.petal+pt:(tr&&can?`<em>${T.buyfor}</em>`:'')+IC.coin+price}</span></button>`};
+  const hs=S.hs??(S.girl?4:0),tabs=`<div class="dt">${T.tabs.map((t,i)=>`<button data-tab="${i}" class="${i===dtab?'on':''}">${t}</button>`).join('')}</div>`;
+  $('#drb').innerHTML=tabs+(dtab===0?`<div class="gd">${T.girl.map((n,i)=>`<button data-g="${i}" class="${(S.girl?1:0)===i?'on':''}">${n}</button>`).join('')}</div><h3>${T.hs}</h3><div class="hr">${[0,1,2,3,4,5,6,7].sort((a,b)=>S.girl?(b>3)-(a>3)||a-b:a-b).map(i=>`<button data-k="hs" data-i="${i}" class="${hs===i?'on':''}">${T.hsn[i]}</button>`).join('')}</div><h3>${T.hc}</h3><div class="sws">${sw(HAIRC,'hc')}</div><h3>${T.skin}</h3><div class="sws">${sw(SKINS,'skin')}</div><h3>${T.shirt}</h3><div class="sws">${sw(SHIRTS,'shirt')}</div>${S.cos?`<p class="nt">${T.cosn}</p>`:''}`
+   :dtab===1?`<div class="hats">${COS.map((c,i)=>card('cos',i,T.cosl[i],c[1],S.cosn.includes(i)))  .join('')}</div>`
+   :`<div class="hats">${HATS.map(([,p,q],i)=>card('hat',i,T.hats[i],p,q?S.sk.p>=q:S.hats.includes(i),q)).join('')}</div>`);$('#dco').innerHTML=IC.coin+`<b>${S.coins}</b>`}
+$('#drb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,y=$('#drb').scrollTop;const end=()=>{save();reHero();dress();$('#drb').scrollTop=y;$('#nco').textContent=S.coins};
+  if(d.tab){dtab=+d.tab;coba=null;sfx('tap');reHero();dress();$('#drb').scrollTop=0;return}
+  if(d.g){if(+d.g!==(S.girl?1:0)){S.girl=+d.g;if(S.hs!=null&&(S.hs>3)!==!!S.girl)S.hs=null}sfx('snap');return end()}
+  if(d.k){S[d.k]=+d.i;sfx('snap');return end()}
+  const k=d.h?'hat':'cos',i=+(d.h??d.c),q=k==='hat'?HATS[i][2]:0,price=(k==='hat'?HATS:COS)[i][1],bag=k==='hat'?S.hats:S.cosn,own=q?S.sk.p>=q:bag.includes(i);
+  if(own){S[k]=i;coba=null;if(k==='hat'&&i&&COS[S.cos||0][2]?.h)S.cos=0;sfx('snap');return end()}
+  if(!coba||coba[k]!==i){coba={[k]:i,...(k==='hat'&&COS[S.cos||0][2]?.h?{cos:0}:{})};sfx('snap');if(q)toast(T.need2(q));else if(S.coins<price)toast(T.need);return end()}
+  if(q){toast(T.need2(q));sfx('bad');return}if(S.coins<price){toast(T.need);sfx('bad');return}
+  S.coins-=price;bag.push(i);S[k]=i;if(k==='hat'&&coba.cos===0)S.cos=0;coba=null;sfx('win');burst({x:0,y:4.4,z:1.5},40,CONF,{v:6});end()};
 let armed=0;
 function menu(){const tg=(k,n)=>`<button class="tg${S[k]?' on':''}" data-g="${k}" aria-pressed="${!!S[k]}"><span>${n}</span><b>${S[k]?T.on:T.off}</b></button>`;
   $('#stb').innerHTML=`<div class="lang"><button data-la="id" class="${S.lang==='id'?'on':''}">Bahasa Indonesia</button><button data-la="en" class="${S.lang==='en'?'on':''}">English</button></div>${tg('snd',T.sound)}${tg('mus',T.music)}<h3>${T.ctrl}</h3><dl>${(touchUI()?T.touch:T.keys).map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join('')}</dl><div class="sv">${IC.disk}<p><b>${keeps?T.saved:T.nosave}</b>${keeps?`<span>${T.dev} ${DEV}</span>`:''}</p></div>${tg('all',T.unlock)}<button class="rs" data-g="reset">${armed?T.reset2:T.reset}</button>`;show('#st')}
-$('#stb').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');if(b.dataset.la){setLang(b.dataset.la);armed=0}else if(b.dataset.g==='reset'){if(!armed)armed=1;else{armed=0;S={...DEF,st:{},got:[],hats:[0],prog:{},pos:null,sk:newSk(),lang:S.lang,snd:S.snd,mus:S.mus};if(mode==='code')leave();me.x=.5;me.y=2;me.z=7;coins.forEach(c=>c.m.visible=true);reHero();refreshWorld();save();closeModals();return}}else{S[b.dataset.g]=S[b.dataset.g]?0:1;armed=0}
+$('#stb').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');if(b.dataset.la){setLang(b.dataset.la);armed=0}else if(b.dataset.g==='reset'){if(!armed)armed=1;else{armed=0;S={...DEF,st:{},got:[],hats:[0],prog:{},pos:null,sk:newSk(),cosn:[0],lang:S.lang,snd:S.snd,mus:S.mus};if(mode==='code')leave();me.x=.5;me.y=2;me.z=7;coins.forEach(c=>c.m.visible=true);reHero();refreshWorld();save();closeModals();return}}else{S[b.dataset.g]=S[b.dataset.g]?0:1;armed=0}
   vol();save();refreshWorld();menu()};
 function setLang(l){S.lang=l;T=TX[l];document.documentElement.lang=l;$$('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);$$('[data-a]').forEach(e=>{e.setAttribute('aria-label',T[e.dataset.a]);e.title=T[e.dataset.a]});$$('.tl').forEach(b=>b.classList.toggle('on',b.dataset.la===l));
   $('#logo').innerHTML=l==='id'?'<span>Pulau</span><span>Kode</span>':'<span>Code</span><span>Island</span>';document.title=l==='id'?'Pulau Kode':'Code Island';if(total(S)||S.coins)$('#go span').textContent=T.cont;refreshWorld();if(mode==='code'){drawCode()}save()}
@@ -990,7 +1037,7 @@ async function full(on){try{if(on){await rq.call(el,{navigationUI:'hide'});if(to
 $$('.fs').forEach(b=>{b.hidden=!rq||!(document.fullscreenEnabled??document.webkitFullscreenEnabled);b.onclick=()=>{audio();sfx('tap');full(!fsOn())}});
 $('#go').onclick=()=>{audio();if(!$('.fs').hidden&&!fsOn())full(true);sfx('open');setMode('world');view.yaw=0;view.pitch=.3;if(!S.seen){S.seen=1;save();setTimeout(()=>toast(T.tut[touchUI()?1:0]),1300)}};
 $('#bl').onclick=()=>{audio();levels()};$('#bs').onclick=()=>{audio();menu()};
-$('#bd').onclick=()=>{audio();sfx('tap');setMode('dress');dress()};$('#dx').onclick=()=>{sfx('tap');view.pitch=.3;setMode('world')};
+$('#bd').onclick=()=>{audio();sfx('tap');setMode('dress');dress()};$('#dx').onclick=()=>{sfx('tap');if(coba){coba=null;reHero()}save();view.pitch=.3;setMode('world')};
 $('#quest').onclick=()=>{const n=target();if(n){const p=pads[n[0]*6+n[1]];view.yaw=Math.atan2(me.x-p.x,me.z-p.z);sfx('tap')}};
 $('#prompt').onclick=()=>{audio();near&&tryEnter(near)};
 $('#run').onclick=play;$('#undo').onclick=undo;$('#ex').onclick=()=>{sfx('tap');leave()};
