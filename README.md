@@ -22,4 +22,5 @@ Semua game berbagi satu alamat situs. Beri kunci `localStorage` awalan nama game
 - three.js (lisensi MIT)
 - Gambar di Kereta Baca: Fluent Emoji, Microsoft (lisensi MIT)
 - Suara di Kereta Baca (`keretabaca/suara.mp3`): dibuat dengan Piper, suara id_ID news_tts, dilatih dari data INDspeech News TTS (https://github.com/s-sakti/data_indsp_news_tts), lisensi CC BY-NC-SA 4.0, jadi hanya untuk pemakaian nonkomersial
+- Pendengar di perangkat di Kereta Baca (`keretabaca/telinga/`): Whisper tiny, OpenAI, ekspor ONNX oleh Xenova; ONNX Runtime Web, Microsoft. Rincian di `keretabaca/telinga/LISENSI.txt`
 - Font Lilita One, Nunito, Saira Semi Condensed, IBM Plex Sans, IBM Plex Mono, Andika, dan Grandstander (SIL Open Font License)
