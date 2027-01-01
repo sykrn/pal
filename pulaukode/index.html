@@ -12,7 +12,7 @@
 :root{color-scheme:light;--ink:#17324d;--sky:#29a9ea;--sun:#ffc91f;--red:#ff4d5e;--mv:#2476e8;--ac:#e8640c;--lp:#15894f;--if:#7a45d6;--pn:#fff;--soft:#e4f3fb}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}body{margin:0;overflow:hidden;background:#7fd0f5;color:var(--ink);font:800 16px/1.35 Nunito,"Arial Rounded MT Bold",sans-serif;user-select:none;-webkit-user-select:none;position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none;container-type:size;transform-origin:0 0}
-.rot #script,.rot #pal,.rot #drb,.rot .in{touch-action:pan-x pan-y}
+.rot #drb,.rot .in{touch-action:pan-x pan-y}
 h1,h2,h3{font-family:"Lilita One","Arial Rounded MT Bold",sans-serif;font-weight:400;margin:0;line-height:1.05}p{margin:0}[hidden]{display:none!important}
 svg{width:1.4em;height:1.4em;flex:none;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}button:disabled{cursor:default;opacity:.45}
@@ -64,7 +64,7 @@ body:not(.ready) #tb{visibility:hidden}#ld{position:absolute;left:50%;bottom:14c
 #goal{display:flex;gap:10px;align-items:center;background:var(--sun);border-bottom:4px solid var(--ink);padding:10px 12px;min-height:76px}#goal p{flex:1;font-size:17px;line-height:1.25}#goal.bad{background:#ffb3ab}#goal.pop p{animation:pp .3s}@keyframes pp{0%{transform:translateY(8px);opacity:0}}#goal .btn{min-height:44px;width:46px}
 .bot{width:50px;height:50px}
 #mid{flex:1;display:grid;grid-template-columns:172px 1fr;min-height:0}
-#pal{background:var(--soft);border-right:3px solid #c3deed;padding:12px 10px;overflow-y:auto;touch-action:pan-y}#pal p{font-size:14px;margin:0 0 8px 2px}#pal>div{display:flex;flex-direction:column;gap:9px}#pal .tip{font-size:16px}
+#pal{background:var(--soft);border-right:3px solid #c3deed;padding:12px 10px;overflow-y:auto;touch-action:pan-y}#pal p{font-size:14px;margin:0 0 8px 2px}#pal>div{display:flex;flex-direction:column;gap:9px}#pal .tip{font-size:16px}#mid,#mid *{touch-action:none}#pal,#script{overscroll-behavior:contain}
 .pb,.blk>.hd,.hat{display:flex;align-items:center;gap:8px;color:#fff;border-radius:11px;min-height:46px;padding:4px 13px 8px 10px;font-size:16px;width:max-content;max-width:100%;text-align:left;line-height:1.1;touch-action:none;cursor:grab;position:relative}
 .mv{--c:var(--mv);--d:#1757b3}.ac{--c:#d9570a;--d:#a63f03}.lp{--c:var(--lp);--d:#0c6338}.if{--c:var(--if);--d:#5729a6}
 .pb,.blk>.hd{background:var(--c);box-shadow:inset 0 -5px 0 var(--d)}.pb{width:100%}.pb:hover{filter:brightness(1.08)}
@@ -444,7 +444,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const TX={
 id:{play:"Main",load:"Menyiapkan pulau…",tag:"Jelajahi pulau. Susun blok. Bantu Bolt si robot!",cont:"Lanjutkan",levels:"Level",dress:"Pakaian",set:"Menu",
  w:["Padang Rumput","Ngarai Oranye","Gunung Salju"],wsub:["Urutan perintah","Pengulangan","Jika dan sampai"],
- run:"Jalankan",stop:"Berhenti",hint:"Petunjuk",undo:"Urungkan",clear:"Hapus semua",listen:"Dengarkan",start:"Saat mulai",here:"Taruh blok di sini",inside:"isi di sini",blocks:"Blok",pal:"Ambil blok",ordertip:"Seret blok untuk menukar urutannya",
+ run:"Jalankan",stop:"Berhenti",hint:"Petunjuk",undo:"Urungkan",clear:"Hapus semua",listen:"Dengarkan",start:"Saat mulai",here:"Taruh blok di sini",inside:"isi di sini",blocks:"Blok",pal:"Ambil blok",two:"Geser dengan 2 jari untuk menggulir blok",ordertip:"Seret blok untuk menukar urutannya",
  F:"Maju",L:"Belok kiri",R:"Belok kanan",J:"Lompat",B:"Pecahkan batu",P:"Pasang jembatan",E:["Ulangi","kali"],U:"Ulangi sampai bendera",I:["Jika ada","di depan"],gap:"celah",rock:"batu",step:"tangga",
  empty:"Susun blok dulu, baru tekan Jalankan.",fall:"Ups, Bolt jatuh! Lihat blok yang merah.",step_:"Duk! Lantainya lebih tinggi. Pakai Lompat.",rock_:"Duk! Ada batu di depan. Pecahkan dulu.",norock:"Tidak ada batu di depan Bolt.",nogap:"Tidak ada celah di depan Bolt.",
  gems:"Bolt sampai, tetapi ada kristal yang tertinggal.",short:"Kodenya habis sebelum sampai bendera. Tambah atau ubah blok.",loop:"Bolt berputar terus tanpa sampai. Periksa isi Ulangi.",maxed:n=>`Di level ini paling banyak ${n} blok. Cari pola yang berulang!`,
@@ -452,11 +452,11 @@ id:{play:"Main",load:"Menyiapkan pulau…",tag:"Jelajahi pulau. Susun blok. Bant
  enter:"Mulai level",locked:"Selesaikan level sebelumnya",go:"Ke level",all:"Semua level selesai! Kumpulkan 3 bintang di semuanya.",gate:w=>`Selesaikan 4 level di ${w}`,newisland:w=>`${w} terbuka!`,
  coins:"Koin",buy:"Beli",wear:"Pakai",worn:"Dipakai",need:"Koinmu belum cukup. Cari koin di pulau atau selesaikan level.",shirt:"Baju",skin:"Kulit",hat:"Topi",done:"Selesai",hats:["Tanpa topi","Topi merah","Topi jerami","Topi pesta","Helm tambang","Topi penyihir","Helm viking","Mahkota"],
  lang:"Bahasa",sound:"Efek suara",music:"Musik",unlock:"Buka semua level (untuk guru)",reset:"Hapus kemajuan",reset2:"Tekan lagi untuk menghapus semuanya",ctrl:"Kontrol",on:"Nyala",off:"Mati",close:"Tutup",
- keys:[["W A S D / panah atas-bawah","Berjalan"],["Spasi","Lompat"],["Tahan dan seret mouse","Putar kamera"],["Roda mouse / I dan O","Zoom"],["Shift","Kunci kamera"],["E","Mulai level"]],touch:[["Geser sisi kiri layar","Berjalan"],["Tombol panah atas","Lompat"],["Geser sisi kanan layar","Putar kamera"],["Cubit","Zoom"]],
+ keys:[["W A S D / panah atas-bawah","Berjalan"],["Spasi","Lompat"],["Tahan dan seret mouse","Putar kamera"],["Roda mouse / I dan O","Zoom"],["Shift","Kunci kamera"],["E","Mulai level"]],touch:[["Geser sisi kiri layar","Berjalan"],["Tombol panah atas","Lompat"],["Geser sisi kanan layar","Putar kamera"],["Cubit","Zoom"],["Dua jari di daftar blok","Gulir daftar blok"]],
  tut:["Berjalanlah ke sinar kuning. Bolt menunggumu di sana!","Geser jempol kiri untuk berjalan ke sinar kuning."],speed:["Pelan","Biasa","Cepat"],saved:"Kemajuan tersimpan otomatis di perangkat ini",nosave:"Browser ini tidak mengizinkan penyimpanan",dev:"ID perangkat:",cloud:"Cadangan online: aktif",nocloud:"Cadangan online: belum aktif (perlu masuk ke Claude)",foundt:"Lanjutkan permainanmu?",found:(s,c)=>`Ada kemajuan tersimpan: ${s} bintang dan ${c} koin.`,yes:"Lanjutkan",no:"Mulai baru",full:"Layar penuh",exit:"Keluar",pick:"Pilih angka",pickc:"Bolt memeriksa apa?",fail:"Gagal memuat 3D. Periksa internet, lalu muat ulang halaman.",del:"Hapus blok"},
 en:{play:"Play",load:"Building the islands…",tag:"Explore the islands. Stack the blocks. Help Bolt the robot!",cont:"Continue",levels:"Levels",dress:"Outfit",set:"Menu",
  w:["Green Meadow","Orange Canyon","Snow Mountain"],wsub:["Steps in order","Repeat","If and until"],
- run:"Run",stop:"Stop",hint:"Hint",undo:"Undo",clear:"Clear all",listen:"Listen",start:"When started",here:"Put blocks here",inside:"goes inside",blocks:"Blocks",pal:"Pick a block",ordertip:"Drag the blocks to change their order",
+ run:"Run",stop:"Stop",hint:"Hint",undo:"Undo",clear:"Clear all",listen:"Listen",start:"When started",here:"Put blocks here",inside:"goes inside",blocks:"Blocks",pal:"Pick a block",two:"Slide with 2 fingers to scroll the blocks",ordertip:"Drag the blocks to change their order",
  F:"Move",L:"Turn left",R:"Turn right",J:"Jump",B:"Break rock",P:"Build bridge",E:["Repeat","times"],U:"Repeat until flag",I:["If","ahead"],gap:"gap",rock:"rock",step:"step",
  empty:"Stack some blocks first, then press Run.",fall:"Oops, Bolt fell! Look at the red block.",step_:"Bonk! The floor is higher there. Use Jump.",rock_:"Bonk! There is a rock ahead. Break it first.",norock:"There is no rock in front of Bolt.",nogap:"There is no gap in front of Bolt.",
  gems:"Bolt made it, but a crystal was left behind.",short:"The code ended before the flag. Add or change some blocks.",loop:"Bolt keeps going round and round. Check inside your Repeat.",maxed:n=>`This level allows ${n} blocks at most. Look for a pattern to repeat!`,
@@ -464,7 +464,7 @@ en:{play:"Play",load:"Building the islands…",tag:"Explore the islands. Stack t
  enter:"Start level",locked:"Finish the level before this one",go:"Go to level",all:"Every level is done! Try for 3 stars on all of them.",gate:w=>`Finish 4 levels in ${w}`,newisland:w=>`${w} is open!`,
  coins:"Coins",buy:"Buy",wear:"Wear",worn:"Wearing",need:"Not enough coins yet. Find some on the islands or finish levels.",shirt:"Shirt",skin:"Skin",hat:"Hat",done:"Done",hats:["No hat","Red cap","Straw hat","Party hat","Miner helmet","Wizard hat","Viking helmet","Crown"],
  lang:"Language",sound:"Sound effects",music:"Music",unlock:"Open all levels (for teachers)",reset:"Erase progress",reset2:"Press again to erase everything",ctrl:"Controls",on:"On",off:"Off",close:"Close",
- keys:[["W A S D / up and down arrows","Walk"],["Space","Jump"],["Hold and drag the mouse","Turn the camera"],["Mouse wheel / I and O","Zoom"],["Shift","Lock the camera"],["E","Start a level"]],touch:[["Slide on the left side","Walk"],["Up arrow button","Jump"],["Slide on the right side","Turn the camera"],["Pinch","Zoom"]],
+ keys:[["W A S D / up and down arrows","Walk"],["Space","Jump"],["Hold and drag the mouse","Turn the camera"],["Mouse wheel / I and O","Zoom"],["Shift","Lock the camera"],["E","Start a level"]],touch:[["Slide on the left side","Walk"],["Up arrow button","Jump"],["Slide on the right side","Turn the camera"],["Pinch","Zoom"],["Two fingers on the blocks","Scroll the blocks"]],
  tut:["Walk to the yellow light. Bolt is waiting for you there!","Slide your left thumb to walk to the yellow light."],speed:["Slow","Normal","Fast"],saved:"Progress saves by itself on this device",nosave:"This browser does not allow saving",dev:"Device ID:",cloud:"Online backup: on",nocloud:"Online backup: not on (needs a Claude sign-in)",foundt:"Continue your game?",found:(s,c)=>`We found saved progress: ${s} stars and ${c} coins.`,yes:"Continue",no:"Start new",full:"Full screen",exit:"Leave",pick:"Pick a number",pickc:"What should Bolt check?",fail:"The 3D view could not load. Check the internet, then reload the page.",del:"Delete block"}};
 const I=(p,o='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${o}>${p}</svg>`;
 const starP='<path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9z" fill="currentColor"/>';
@@ -764,7 +764,7 @@ const parts=b=>b.t==='E'?`${IC.E}<span>${T.E[0]}</span><button class="chip" data
 const blk=b=>`<div class="blk ${CAT[b.t]}${b.body?' c':''}${sel===b.id?' sel':''}" data-id="${b.id}"><div class="hd">${parts(b)}<button class="del" aria-label="${T.del}">${IC.x}</button></div>${b.body?`<div class="list" data-list="${b.id}">${list(b.body,b.id)}</div><div class="ft"></div>`:''}</div>`;
 const list=(a,id)=>a.map(blk).join('')+(cur===id&&!L.order?`<div class="cur">${id==='root'&&!a.length?T.here:id!=='root'&&!a.length?T.inside:''}</div>`:'');
 function draw(){const s=$('#script'),y=s.scrollTop;s.innerHTML=`<div class="hat">${IC.play}<span>${T.start}</span></div><div class="list root" data-list="root">${list(prog,'root')}</div>`;s.scrollTop=y;
-  const n=count(prog);$('#cnt').innerHTML=`${T.blocks} <b>${n}${L.max?'/'+L.max:''}</b><i>${IC.star.repeat(3)} ≤ ${L.best}</i>`;$('#undo').disabled=!hist.length;S.prog[cw+'-'+ci]=ser(prog)}
+  const n=count(prog);$('#cnt').innerHTML=`${T.blocks} <b>${n}${L.max?'/'+L.max:''}</b><i>${IC.star.repeat(3)} ≤ ${L.best}</i>`;$('#undo').disabled=!hist.length;if(touchUI()&&!S.two&&jrM(s))$('#cnt').innerHTML=`<b>${T.two}</b>`;S.prog[cw+'-'+ci]=ser(prog)}
 const ser=p=>p.map(b=>b.t==='E'?`E${b.n}( ${ser(b.body)} )`:b.t==='U'?`U( ${ser(b.body)} )`:b.t==='I'?`I${b.c}( ${ser(b.body)} )`:b.t).join(' ').replace(/ +/g,' ').trim();
 function find(id,a=prog){for(let i=0;i<a.length;i++){if(a[i].id==id)return{a,i,b:a[i]};if(a[i].body){const r=find(id,a[i].body);if(r)return r}}return null}
 const listOf=id=>id==='root'?prog:find(id)?.b.body||prog;
@@ -778,6 +778,14 @@ function addTap(t){if(running)return;const b=fresh(t);if(cur!=='root'&&!find(cur
 function removeBlock(id){const f=find(id);if(!f||running||L.order)return;snap();f.a.splice(f.i,1);sel=null;if(!find(cur))cur='root';sfx('drop');draw();save()}
 // dragging, with mouse, pen or finger
 let dg=null;
+// two fingers scroll the block lists from anywhere, even when they start on a block; one finger still scrolls from an empty spot
+const jr2=new Map();let jrB=null,jrV=0,jrT=0,jrR=0;
+const jrM=b=>b.scrollHeight>b.clientHeight+2,jrP=()=>{const a=[...jr2.values()],x=a.reduce((s,p)=>s+p.x,0)/a.length,y=a.reduce((s,p)=>s+p.y,0)/a.length,S_=$('#script'),P_=$('#pal'),r=rc(P_),b=x<r.right&&y<r.bottom?P_:S_,o=b===P_?S_:P_;return jrM(b)||!jrM(o)?b:o};
+$('#mid').addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;cancelAnimationFrame(jrR);const m=PX(e);jr2.set(e.pointerId,{x:m.x,y:m.y});jrV=0;jrT=performance.now();
+  if(jr2.size===2){if(dg){const d=dg;dg=null;if(d.g){d.g.remove();document.body.classList.remove('dragging');$('.ph')?.remove();d.el.classList.remove('lift')}}jrB=jrP();S.two=1}else if(jr2.size===1)jrB=e.target.closest('.pb,.hd,.chip,.del')?null:jrP();else return;
+  if(jr2.size===2)e.stopPropagation()},true);
+addEventListener('pointermove',e=>{const p=jr2.get(e.pointerId);if(!p)return;const m=PX(e),dy=(m.y-p.y)/jr2.size;p.x=m.x;p.y=m.y;if(!jrB)return;jrB.scrollTop-=dy;const n=performance.now(),d=Math.max(1,n-jrT);jrT=n;jrV=jrV*.7+dy*jr2.size/d*.3});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(!jr2.delete(e.pointerId)||!jrB)return;if(jr2.size)return;const b=jrB;jrB=null;if(performance.now()-jrT>80)return;let v=jrV*16;const go=()=>{v*=.94;if(Math.abs(v)<.4)return;b.scrollTop-=v;jrR=requestAnimationFrame(go)};go()}));
 $('#code').addEventListener('pointerdown',e=>{if(running||dg||e.button>0||e.target.closest('.chip,.del'))return;const p=e.target.closest('.pb'),h=e.target.closest('#script .hd'),b=p||h&&h.parentNode;if(!b)return;
   const r=rc(b);const m=PX(e);dg={id:e.pointerId,x:m.x,y:m.y,ox:m.x-r.left,oy:m.y-r.top,el:b,t:p?p.dataset.t:null,bid:p?null:b.dataset.id}});
 addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;const m=PX(e);
