@@ -5,9 +5,9 @@ Kumpulan game belajar yang berjalan langsung di browser: https://sykrn.github.io
 | Game | Materi | Link |
 | --- | --- | --- |
 | Kereta Baca | Belajar membaca untuk anak TK, dengan pengenal suara | https://sykrn.github.io/pal/keretabaca/ |
-| Pulau Kode | Dasar coding: urutan, pengulangan, jika | https://sykrn.github.io/pal/pulaukode/ |
+| Pulau Kode | Dasar coding: urutan, pengulangan, jika, plus tantangan otomatis di Pulau Sakura | https://sykrn.github.io/pal/pulaukode/ |
 | Rimba Angka | Matematika persiapan OSN SD kelas 3 dan 4 | https://sykrn.github.io/pal/rimbaangka/ |
-| Odisei Qubit | Komputasi kuantum untuk mahasiswa sarjana | https://sykrn.github.io/pal/odiseiqubit/ |
+| Odisei Qubit | Komputasi kuantum untuk mahasiswa sarjana (Indonesia dan Inggris) | https://sykrn.github.io/pal/odiseiqubit/ |
 
 ## Menambah game
 
