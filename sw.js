@@ -1,5 +1,5 @@
 // Makes PAL work offline. New game: add its files to FILES and raise the number in CACHE.
-const CACHE='pal-v5';
+const CACHE='pal-v6';
 const FILES=['./','manifest.webmanifest','assets/lilita.woff2','assets/nunito.woff2','assets/icon-192.png','pulaukode/','pulaukode/cover.jpg','assets/three.min.js','rimbaangka/','rimbaangka/cover.jpg','odiseiqubit/','odiseiqubit/cover.jpg','assets/saira.woff2','assets/plex.woff2','assets/plex-b.woff2','assets/plex-mono.woff2','keretabaca/','keretabaca/cover.jpg','keretabaca/atlas.webp','keretabaca/suara.mp3','assets/andika.woff2','assets/andika-b.woff2','assets/grandstander.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Other projects share this domain, so only PAL's own old caches are removed.
